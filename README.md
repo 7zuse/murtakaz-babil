@@ -48,8 +48,8 @@ uses `wrangler.jsonc` + `src/worker.js`) or as a **Pages** project (uses `functi
 same pages and API.
 
 **If you use a Worker** (this is what the Cloudflare "Import a repository" flow creates):
-1. Put your D1 database name and **Database ID** into `wrangler.jsonc` (D1 → your database → the ID is
-   on the overview page; it is not a secret).
+1. `wrangler.jsonc` holds the D1 database name and **Database ID** (already filled in: `mortakaz`). If you ever
+   recreate the database, update the ID there (D1 → your database → overview; it is not a secret).
 2. Run the schema in the D1 console (step 1 below).
 3. Worker → **Settings → Variables and Secrets**: add `MIN_AGE`, `SETUP_TOKEN` (and optional `EXPORT_TOKEN`) as in step 3 below.
    The D1 binding comes from `wrangler.jsonc`, so you don't add it in the dashboard.
