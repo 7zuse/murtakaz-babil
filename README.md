@@ -47,7 +47,7 @@ You need: the Cloudflare account, the D1 database you already created, and this 
 
 ### 1. Create the tables in D1
 Cloudflare dashboard → **Storage & Databases → D1** → open your database → **Console**.
-Paste the whole content of [`migrations/0001_init.sql`](migrations/0001_init.sql) and run it.
+Paste the whole content of [`migrations/0001_init_console.sql`](migrations/0001_init_console.sql) (same schema, no comments: the console joins lines, so `--` comments would hide the SQL) and click Execute.
 
 (Or from a computer with Node.js: `npx wrangler d1 execute <your-db-name> --remote --file migrations/0001_init.sql`.)
 
