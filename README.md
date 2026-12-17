@@ -34,7 +34,7 @@ them in the dashboard and changes their role to `viewer` or `admin`.
 - Passwords hashed with PBKDF2-SHA256 (100,000 iterations, random salt).
 - Sessions: random 256-bit token in an `HttpOnly; Secure; SameSite=Lax` `__Host-` cookie; only its SHA-256 is stored. 7-day expiry. Changing a password or role signs out the user's other sessions.
 - CSRF: every POST/PUT to `/api/` must come from the site's own origin.
-- Rate limits (stored in D1): registration 30/hour per IP, login 60/15 min per IP, and an account is locked for 15 min after 8 wrong passwords. (Limits are generous per IP because Iraqi mobile carriers put many users behind one IP.)
+- Rate limits (stored in D1): registration 15 tries per 5 min per IP, first-admin setup 10 per 5 min, login 30 per 5 min per IP, and an account is locked for 5 min after 8 wrong passwords. To clear all limits at once, run `DELETE FROM rate_limits;` in the D1 console. (Limits are generous per IP because Iraqi mobile carriers put many users behind one IP.)
 - Validation on the server for every field (Iraqi phone `07XXXXXXXXX` / `+9647…`, Arabic digits accepted, email, age, fixed lists for status and field). Duplicates blocked: one account per email and per phone.
 - Headers: strict Content-Security-Policy, HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy.
 - Audit log: registrations, self-edits, every admin edit (old → new values), role changes, password resets, staff logins, failed logins, CSV exports.
