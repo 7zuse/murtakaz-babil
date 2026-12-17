@@ -30,6 +30,9 @@ No build step, no framework. Everything runs on Cloudflare's free tier.
 To give a customer team member access: they register normally on the site, then an admin opens
 them in the dashboard and changes their role to `viewer` or `admin`.
 
+### Languages
+Arabic (RTL) is the default. The **English** button in the header switches to English (LTR) and the choice is remembered in the browser. All translations live in `public/js/i18n.js` (Arabic text → English); add a line there when you add new Arabic text.
+
 ### Security in place
 - Passwords hashed with PBKDF2-SHA256 (100,000 iterations, random salt).
 - Sessions: random 256-bit token in an `HttpOnly; Secure; SameSite=Lax` `__Host-` cookie; only its SHA-256 is stored. 7-day expiry. Changing a password or role signs out the user's other sessions.
