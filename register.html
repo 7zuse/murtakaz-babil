@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سجّل الآن — مرتكز بابل</title>
+  <meta name="description" content="سجّل اهتمامك بدورات التأهيل المهني في مرتكز بابل واحجز مقعدك في الدورة القادمة.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/register.css">
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-up-left" viewBox="0 0 24 24"><path d="M17 7L7 17M7 8v9h9"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="index.html" class="brand">مرتكز بابل</a>
+
+      <nav class="site-nav" aria-label="القائمة الرئيسية">
+        <ul class="nav-pill">
+          <li><a href="index.html#fields">المجالات</a></li>
+          <li><a href="index.html#about">الفكرة</a></li>
+          <li><a href="index.html#features">ما يميّزنا</a></li>
+        </ul>
+      </nav>
+
+      <a href="register.html" class="header-cta" aria-current="page">
+        سجّل الآن
+        <svg class="icon"><use href="#i-arrow-up-left"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="register">
+      <div class="container register__grid">
+
+        <div class="register__intro">
+          <h1>احجز مقعدك<span>في الدورة القادمة</span></h1>
+          <p>سجّل بياناتك واختر المجال الذي يهمّك، ونتواصل معك عند فتح الحجز للدورة.</p>
+
+          <ul class="perks">
+            <li><svg class="icon"><use href="#i-check"/></svg>التسجيل مجاني ولا يُلزمك بشيء</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>أولوية الحجز للمسجّلين مبكراً</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>مجموعات صغيرة لضمان المتابعة</li>
+          </ul>
+        </div>
+
+        <div class="register__panel">
+          <form class="form-card" id="registerForm" novalidate>
+            <div class="form-row">
+              <label for="fullName">الاسم الثلاثي</label>
+              <input id="fullName" name="fullName" type="text" autocomplete="name" required>
+              <p class="form-error" id="fullNameError" role="alert"></p>
+            </div>
+
+            <div class="form-row form-row--split">
+              <div>
+                <label for="phone">رقم الهاتف</label>
+                <input id="phone" name="phone" type="tel" inputmode="numeric" dir="ltr" placeholder="07XXXXXXXXX" autocomplete="tel" required>
+                <p class="form-error" id="phoneError" role="alert"></p>
+              </div>
+              <div>
+                <label for="birthDate">تاريخ الميلاد</label>
+                <input id="birthDate" name="birthDate" type="date" min="1940-01-01" autocomplete="bday" required>
+                <p class="form-error" id="birthDateError" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="email">البريد الإلكتروني</label>
+              <input id="email" name="email" type="email" dir="ltr" placeholder="name@example.com" autocomplete="email" required>
+              <p class="form-error" id="emailError" role="alert"></p>
+            </div>
+
+            <div class="form-row form-row--split">
+              <div>
+                <label for="status">أنت</label>
+                <select id="status" name="status">
+                  <option>طالب جامعي</option>
+                  <option>طالب إعدادية</option>
+                  <option>خريج باحث عن عمل</option>
+                  <option>موظف يريد تطوير مهاراته</option>
+                </select>
+              </div>
+              <div>
+                <label for="field">المجال المطلوب</label>
+                <select id="field" name="field">
+                  <option>البرمجة والتقنية</option>
+                  <option>التصميم والمحتوى</option>
+                  <option>اللغات</option>
+                  <option>المحاسبة والأعمال</option>
+                  <option>التسويق الرقمي</option>
+                  <option>مهارات التوظيف</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn btn--dark form-submit" type="submit">أرسل طلب التسجيل</button>
+          </form>
+
+          <div class="form-done" id="registerDone" role="status" hidden>
+            <span class="form-done__tick"><svg class="icon"><use href="#i-check"/></svg></span>
+            <h2 id="doneTitle">تم استلام طلبك</h2>
+            <p id="doneText"></p>
+            <a href="index.html" class="btn btn--light">العودة إلى الصفحة الرئيسية</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="brand">مرتكز بابل</div>
+      <small>منصة للتأهيل المهني لطلبة وشباب بابل، العراق</small>
+    </div>
+  </footer>
+
+  <script src="js/register.js"></script>
+</body>
+</html>
