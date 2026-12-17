@@ -7,8 +7,8 @@ import { audit } from '../../lib/audit.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  // 30 attempts per IP per hour (generous: many Iraqi mobile users share one carrier IP)
-  await enforce(env, `register:ip:${clientIp(request)}`, 30, 3600);
+  // generous per IP: many Iraqi mobile users share one carrier IP
+  await enforce(env, `register:ip:${clientIp(request)}`, 15, 300);   // 15 attempts per IP per 5 min
 
   const body = await readJson(request);
   // honeypot field: real people never see it

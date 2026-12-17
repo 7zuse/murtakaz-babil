@@ -8,7 +8,7 @@ import { audit } from '../../lib/audit.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  await enforce(env, `setup:ip:${clientIp(request)}`, 5, 3600);
+  await enforce(env, `setup:ip:${clientIp(request)}`, 10, 300);   // 10 attempts per 5 min
   if (!env.SETUP_TOKEN || env.SETUP_TOKEN.length < 16) throw new HttpError('الإعداد غير مفعّل', 404);
 
   const body = await readJson(request);

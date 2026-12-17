@@ -9,7 +9,7 @@ import { audit } from '../../../lib/audit.js';
 export async function onRequestPost(context) {
   const { request, env } = context;
   const me = requireUser(context);
-  await enforce(env, `pwchange:${me.id}`, 10, 3600);
+  await enforce(env, `pwchange:${me.id}`, 10, 300);
   const body = await readJson(request);
   const row = await env.DB.prepare('SELECT password_hash FROM users WHERE id = ?').bind(me.id).first();
   if (!(await verifyPassword(String(body.currentPassword || ''), row.password_hash))) {
