@@ -41,13 +41,27 @@ them in the dashboard and changes their role to `viewer` or `admin`.
 - CSV export guards against spreadsheet formula injection.
 - No secrets in the repo: tokens live only in Cloudflare environment variables.
 
-## Deploy on Cloudflare (step by step)
+## Two ways to deploy
+
+The same code runs either as a **Cloudflare Worker** (Workers & Pages → Workers → Import a repository;
+uses `wrangler.jsonc` + `src/worker.js`) or as a **Pages** project (uses `functions/`). Both serve the
+same pages and API.
+
+**If you use a Worker** (this is what the Cloudflare "Import a repository" flow creates):
+1. `wrangler.jsonc` holds the D1 database name and **Database ID** (already filled in: `mortakaz`). If you ever
+   recreate the database, update the ID there (D1 → your database → overview; it is not a secret).
+2. Run the schema in the D1 console (step 1 below).
+3. Worker → **Settings → Variables and Secrets**: add `MIN_AGE`, `SETUP_TOKEN` (and optional `EXPORT_TOKEN`) as in step 3 below.
+   The D1 binding comes from `wrangler.jsonc`, so you don't add it in the dashboard.
+4. Push to `main` (or merge a PR); Cloudflare builds and deploys. Then do step 4 below (`/setup.html`).
+
+## Deploy on Cloudflare Pages (step by step)
 
 You need: the Cloudflare account, the D1 database you already created, and this GitHub repo.
 
 ### 1. Create the tables in D1
 Cloudflare dashboard → **Storage & Databases → D1** → open your database → **Console**.
-Paste the whole content of [`migrations/0001_init.sql`](migrations/0001_init.sql) and run it.
+Paste the whole content of [`migrations/0001_init_console.sql`](migrations/0001_init_console.sql) (same schema, no comments: the console joins lines, so `--` comments would hide the SQL) and click Execute.
 
 (Or from a computer with Node.js: `npx wrangler d1 execute <your-db-name> --remote --file migrations/0001_init.sql`.)
 

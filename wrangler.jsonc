@@ -1,0 +1,27 @@
+// Used when the project is deployed as a Cloudflare Worker (Workers Builds).
+// Put YOUR D1 database name and id below (Storage & Databases → D1 → your database: "Database ID").
+// The id is not a secret. Secrets (SETUP_TOKEN, EXPORT_TOKEN) are set in the dashboard, never here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "murtakaz-babil",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mortakaz",
+      "database_id": "fee27491-c6ac-4715-901f-f8b8e48702dd",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // MIN_AGE, SETUP_TOKEN, EXPORT_TOKEN are set in the dashboard (Settings → Variables and Secrets).
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
