@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/register.css">
 </head>
 <body>
@@ -33,10 +34,13 @@
         </ul>
       </nav>
 
-      <a href="register.html" class="header-cta" aria-current="page">
-        سجّل الآن
-        <svg class="icon"><use href="#i-arrow-up-left"/></svg>
-      </a>
+      <div class="header-actions">
+        <a href="login.html" class="header-login">دخول</a>
+        <a href="register.html" class="header-cta" aria-current="page">
+          سجّل الآن
+          <svg class="icon"><use href="#i-arrow-up-left"/></svg>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -57,6 +61,7 @@
 
         <div class="register__panel">
           <form class="form-card" id="registerForm" novalidate>
+            <p class="form-alert" id="formAlert" role="alert"></p>
             <div class="form-row">
               <label for="fullName">الاسم الثلاثي</label>
               <input id="fullName" name="fullName" type="text" autocomplete="name" required>
@@ -84,6 +89,20 @@
 
             <div class="form-row form-row--split">
               <div>
+                <label for="password">كلمة المرور</label>
+                <input id="password" name="password" type="password" dir="ltr" autocomplete="new-password" minlength="8" required>
+                <p class="form-hint">8 أحرف على الأقل، حروف وأرقام</p>
+                <p class="form-error" id="passwordError" role="alert"></p>
+              </div>
+              <div>
+                <label for="password2">تأكيد كلمة المرور</label>
+                <input id="password2" name="password2" type="password" dir="ltr" autocomplete="new-password" required>
+                <p class="form-error" id="password2Error" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="form-row form-row--split">
+              <div>
                 <label for="status">أنت</label>
                 <select id="status" name="status">
                   <option>طالب جامعي</option>
@@ -105,13 +124,28 @@
               </div>
             </div>
 
+            <div class="hp" aria-hidden="true">
+              <label for="website">اترك هذا الحقل فارغاً</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="form-row">
+              <label class="form-check" for="consent">
+                <input id="consent" name="consent" type="checkbox" required>
+                <span>أوافق على جمع بياناتي واستخدامها لأغراض مشروع مرتكز بابل وفق <a href="privacy.html" class="link" target="_blank">سياسة الخصوصية</a></span>
+              </label>
+              <p class="form-error" id="consentError" role="alert"></p>
+            </div>
+
             <button class="btn btn--dark form-submit" type="submit">أرسل طلب التسجيل</button>
+            <p class="auth__alt">لديك حساب؟ <a href="login.html">سجّل الدخول</a></p>
           </form>
 
           <div class="form-done" id="registerDone" role="status" hidden>
             <span class="form-done__tick"><svg class="icon"><use href="#i-check"/></svg></span>
             <h2 id="doneTitle">تم استلام طلبك</h2>
             <p id="doneText"></p>
+            <a href="profile.html" class="btn btn--dark">اذهب إلى حسابي</a>
             <a href="index.html" class="btn btn--light">العودة إلى الصفحة الرئيسية</a>
           </div>
         </div>
@@ -127,6 +161,7 @@
     </div>
   </footer>
 
+  <script src="js/api.js"></script>
   <script src="js/register.js"></script>
 </body>
 </html>

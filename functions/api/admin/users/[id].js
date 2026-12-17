@@ -1,0 +1,62 @@
+import { json, readJson, HttpError, nowIso } from '../../../../lib/http.js';
+import { requireRole, publicUser, USER_COLUMNS } from '../../../../lib/auth.js';
+import { validateProfile, validatePassword, duplicateError, ROLES } from '../../../../lib/validate.js';
+import { hashPassword } from '../../../../lib/crypto.js';
+import { destroyAllSessions } from '../../../../lib/session.js';
+import { audit, diff } from '../../../../lib/audit.js';
+
+async function load(env, id) {
+  if (!/^\d+$/.test(String(id))) throw new HttpError('مستخدم غير موجود', 404);
+  const row = await env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`).bind(Number(id)).first();
+  if (!row) throw new HttpError('مستخدم غير موجود', 404);
+  return row;
+}
+
+export async function onRequestGet(context) {
+  requireRole(context, 'admin', 'viewer');
+  const row = await load(context.env, context.params.id);
+  const history = await context.env.DB.prepare(
+    'SELECT id, actor_email, action, details, created_at FROM audit_log WHERE target_user_id = ? ORDER BY id DESC LIMIT 50'
+  ).bind(row.id).all();
+  return json({ ok: true, user: publicUser(row), history: history.results });
+}
+
+export async function onRequestPut(context) {
+  const { request, env } = context;
+  const admin = requireRole(context, 'admin');
+  const before = await load(env, context.params.id);
+  const body = await readJson(request);
+
+  // Staff accounts were created without real profile data, so only validate fields that were sent.
+  const changes = validateProfile(body, env, { partial: true });
+
+  if (body.role !== undefined) {
+    if (!ROLES.includes(body.role)) throw new HttpError('دور غير صالح', 422, { fields: { role: 'دور غير صالح' } });
+    if (before.id === admin.id && body.role !== 'admin') throw new HttpError('لا يمكنك إزالة صلاحية المدير عن نفسك', 422);
+    changes.role = body.role;
+  }
+
+  const changed = diff(before, changes);
+  const cols = Object.keys(changed);
+  if (cols.length) {
+    try {
+      await env.DB.prepare(`UPDATE users SET ${cols.map((c) => `${c} = ?`).join(', ')}, updated_at = ? WHERE id = ?`)
+        .bind(...cols.map((c) => changes[c]), nowIso(), before.id).run();
+    } catch (err) {
+      throw duplicateError(err) || err;
+    }
+    await audit(env, request, admin, changed.role ? 'admin.user_update_role' : 'admin.user_update', before.id, changed);
+    if (changed.role) await destroyAllSessions(env, before.id);   // new role takes effect at next login
+  }
+
+  if (body.newPassword) {
+    const err = validatePassword(body.newPassword);
+    if (err) throw new HttpError(err, 422, { fields: { newPassword: err } });
+    await env.DB.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')
+      .bind(await hashPassword(body.newPassword, env), nowIso(), before.id).run();
+    await destroyAllSessions(env, before.id);
+    await audit(env, request, admin, 'admin.password_reset', before.id);
+  }
+
+  return json({ ok: true, user: publicUser(await load(env, before.id)) });
+}

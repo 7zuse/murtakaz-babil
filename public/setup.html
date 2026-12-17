@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>إعداد المدير — مرتكز بابل</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/register.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-up-left" viewBox="0 0 24 24"><path d="M17 7L7 17M7 8v9h9"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="index.html" class="brand">مرتكز بابل</a>
+
+      <nav class="site-nav" aria-label="القائمة الرئيسية">
+        <ul class="nav-pill">
+          <li><a href="index.html#fields">المجالات</a></li>
+          <li><a href="index.html#about">الفكرة</a></li>
+          <li><a href="index.html#features">ما يميّزنا</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="login.html" class="header-login">دخول</a>
+        <a href="register.html" class="header-cta">
+          سجّل الآن
+          <svg class="icon"><use href="#i-arrow-up-left"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="auth">
+      <div class="container auth__box">
+        <h1>إنشاء حساب المدير<span>خطوة تُنفَّذ مرة واحدة فقط</span></h1>
+        <form class="form-card" id="setupForm" novalidate>
+          <p class="form-alert" id="formAlert" role="alert"></p>
+          <div class="form-row">
+            <label for="token">رمز الإعداد (SETUP_TOKEN)</label>
+            <input id="token" name="token" type="password" dir="ltr" autocomplete="off" required>
+          </div>
+          <div class="form-row">
+            <label for="fullName">الاسم</label>
+            <input id="fullName" name="fullName" type="text" required>
+          </div>
+          <div class="form-row form-row--split">
+            <div>
+              <label for="email">البريد الإلكتروني</label>
+              <input id="email" name="email" type="email" dir="ltr" required>
+            </div>
+            <div>
+              <label for="phone">رقم الهاتف</label>
+              <input id="phone" name="phone" type="tel" dir="ltr" placeholder="07XXXXXXXXX" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="password">كلمة المرور (12 حرفاً على الأقل)</label>
+            <input id="password" name="password" type="password" dir="ltr" autocomplete="new-password" required>
+          </div>
+          <button class="btn btn--dark form-submit" type="submit">إنشاء المدير</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="brand">مرتكز بابل</div>
+      <small>منصة للتأهيل المهني لطلبة وشباب بابل، العراق · <a href="privacy.html">سياسة الخصوصية</a></small>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/setup.js"></script>
+</body>
+</html>
