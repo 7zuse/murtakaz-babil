@@ -41,7 +41,21 @@ them in the dashboard and changes their role to `viewer` or `admin`.
 - CSV export guards against spreadsheet formula injection.
 - No secrets in the repo: tokens live only in Cloudflare environment variables.
 
-## Deploy on Cloudflare (step by step)
+## Two ways to deploy
+
+The same code runs either as a **Cloudflare Worker** (Workers & Pages → Workers → Import a repository;
+uses `wrangler.jsonc` + `src/worker.js`) or as a **Pages** project (uses `functions/`). Both serve the
+same pages and API.
+
+**If you use a Worker** (this is what the Cloudflare "Import a repository" flow creates):
+1. Put your D1 database name and **Database ID** into `wrangler.jsonc` (D1 → your database → the ID is
+   on the overview page; it is not a secret).
+2. Run the schema in the D1 console (step 1 below).
+3. Worker → **Settings → Variables and Secrets**: add `MIN_AGE`, `SETUP_TOKEN` (and optional `EXPORT_TOKEN`) as in step 3 below.
+   The D1 binding comes from `wrangler.jsonc`, so you don't add it in the dashboard.
+4. Push to `main` (or merge a PR); Cloudflare builds and deploys. Then do step 4 below (`/setup.html`).
+
+## Deploy on Cloudflare Pages (step by step)
 
 You need: the Cloudflare account, the D1 database you already created, and this GitHub repo.
 

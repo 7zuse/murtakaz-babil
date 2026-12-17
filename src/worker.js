@@ -1,0 +1,68 @@
+// Entry point when the site runs as a Cloudflare *Worker* (Workers & Pages → Workers, with static assets).
+// It reuses the exact same handlers as the Pages Functions in /functions, so both deploy styles behave the same.
+import * as middleware from '../functions/_middleware.js';
+import * as config from '../functions/api/config.js';
+import * as register from '../functions/api/register.js';
+import * as login from '../functions/api/login.js';
+import * as logout from '../functions/api/logout.js';
+import * as setup from '../functions/api/setup.js';
+import * as me from '../functions/api/me/index.js';
+import * as mePassword from '../functions/api/me/password.js';
+import * as adminUsers from '../functions/api/admin/users/index.js';
+import * as adminUser from '../functions/api/admin/users/[id].js';
+import * as adminStats from '../functions/api/admin/stats.js';
+import * as adminAudit from '../functions/api/admin/audit.js';
+import * as adminExport from '../functions/api/admin/export.js';
+import { error } from '../lib/http.js';
+
+const ROUTES = [
+  ['/api/config', config],
+  ['/api/register', register],
+  ['/api/login', login],
+  ['/api/logout', logout],
+  ['/api/setup', setup],
+  ['/api/me', me],
+  ['/api/me/password', mePassword],
+  ['/api/admin/users', adminUsers],
+  [/^\/api\/admin\/users\/([^/]+)$/, adminUser, ['id']],
+  ['/api/admin/stats', adminStats],
+  ['/api/admin/audit', adminAudit],
+  ['/api/admin/export', adminExport],
+];
+
+function match(pathname) {
+  const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
+  for (const [pattern, mod, names] of ROUTES) {
+    if (typeof pattern === 'string' && pattern === path) return { mod, params: {} };
+    if (pattern instanceof RegExp) {
+      const m = path.match(pattern);
+      if (m) return { mod, params: Object.fromEntries(names.map((n, i) => [n, decodeURIComponent(m[i + 1])])) };
+    }
+  }
+  return null;
+}
+
+function handlerFor(mod, method) {
+  const name = 'onRequest' + method.charAt(0) + method.slice(1).toLowerCase();
+  return mod[name] || mod.onRequest || null;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const route = url.pathname.startsWith('/api/') ? match(url.pathname) : null;
+    const data = {};
+
+    const next = async () => {
+      if (url.pathname.startsWith('/api/')) {
+        if (!route) return error('غير موجود', 404);
+        const h = handlerFor(route.mod, request.method === 'HEAD' ? 'GET' : request.method);
+        if (!h) return error('الطريقة غير مسموحة', 405);
+        return h({ request, env, params: route.params, data, waitUntil: ctx.waitUntil.bind(ctx) });
+      }
+      return env.ASSETS.fetch(request);
+    };
+
+    return middleware.onRequest({ request, env, params: {}, data, next, waitUntil: ctx.waitUntil.bind(ctx) });
+  },
+};
