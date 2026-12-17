@@ -105,3 +105,22 @@ dialog.modal .form-card { box-shadow: none; border: 0; }
 .form-row label.form-check { display: flex; font-weight: 500; color: var(--ink); }
 dialog.modal { margin: auto; max-height: 92vh; overflow: auto; }
 .form-row .form-check input { width: 20px; height: 20px; padding: 0; }
+
+/* ---------- language switch ---------- */
+html.i18n-pending body { visibility: hidden; }
+.lang-toggle {
+  padding: 4px 14px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px;
+  background: transparent; color: #fff; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer;
+}
+.lang-toggle:hover { background: rgba(255, 255, 255, .12); }
+.lang-toggle:lang(ar) { font-family: var(--font); }
+
+/* English (LTR) adjustments: the GUI was written for RTL */
+html[dir="ltr"] .audience { text-align: left; }
+html[dir="ltr"] .form-row input[dir="ltr"],
+html[dir="ltr"] table.data th, html[dir="ltr"] table.data td,
+html[dir="ltr"] table.data td[dir="ltr"] { text-align: left; }
+html[dir="ltr"] .bar__n { text-align: right; }
+html[lang="en"] body { line-height: 1.7; }
+html[dir="ltr"] svg.icon:has(use[href="#i-arrow-left"]),
+html[dir="ltr"] svg.icon:has(use[href="#i-arrow-up-left"]) { transform: scaleX(-1); }

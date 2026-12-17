@@ -5,7 +5,7 @@
   const pwAlert = document.getElementById('passwordAlert');
   document.getElementById('logoutBtn').addEventListener('click', MB.logout);
 
-  function fmt(iso) { return iso ? new Date(iso).toLocaleString('ar-IQ', { dateStyle: 'medium', timeStyle: 'short' }) : '—'; }
+  function fmt(iso) { return iso ? new Date(iso).toLocaleString(window.MB_LANG === 'en' ? 'en-GB' : 'ar-IQ', { dateStyle: 'medium', timeStyle: 'short' }) : '—'; }
 
   function fill(u) {
     form.fullName.value = u.fullName;
