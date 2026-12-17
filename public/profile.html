@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>حسابي — مرتكز بابل</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/register.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-up-left" viewBox="0 0 24 24"><path d="M17 7L7 17M7 8v9h9"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="index.html" class="brand">مرتكز بابل</a>
+
+      <nav class="site-nav" aria-label="القائمة الرئيسية">
+        <ul class="nav-pill">
+          <li><a href="index.html#fields">المجالات</a></li>
+          <li><a href="index.html#about">الفكرة</a></li>
+          <li><a href="index.html#features">ما يميّزنا</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="header-cta header-cta--btn" id="logoutBtn">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page">
+      <div class="container">
+        <div class="page__head">
+          <div>
+            <h1 id="hello">حسابي<span>بياناتك في مرتكز بابل</span></h1>
+            <p>يمكنك تعديل بياناتك في أي وقت. أي تعديل يُحفظ فوراً.</p>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <form class="form-card" id="profileForm" novalidate>
+            <h2>البيانات الشخصية</h2>
+            <p class="form-alert" id="profileAlert" role="alert"></p>
+            <div class="form-row">
+              <label for="fullName">الاسم الثلاثي</label>
+              <input id="fullName" name="fullName" type="text" autocomplete="name" required>
+              <p class="form-error" id="fullNameError" role="alert"></p>
+            </div>
+            <div class="form-row form-row--split">
+              <div>
+                <label for="phone">رقم الهاتف</label>
+                <input id="phone" name="phone" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel" required>
+                <p class="form-error" id="phoneError" role="alert"></p>
+              </div>
+              <div>
+                <label for="birthDate">تاريخ الميلاد</label>
+                <input id="birthDate" name="birthDate" type="date" min="1940-01-01" required>
+                <p class="form-error" id="birthDateError" role="alert"></p>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="email">البريد الإلكتروني</label>
+              <input id="email" name="email" type="email" dir="ltr" autocomplete="email" required>
+              <p class="form-error" id="emailError" role="alert"></p>
+            </div>
+            <div class="form-row form-row--split">
+              <div>
+                <label for="status">أنت</label>
+                <select id="status" name="status"></select>
+                <p class="form-error" id="statusError" role="alert"></p>
+              </div>
+              <div>
+                <label for="field">المجال المطلوب</label>
+                <select id="field" name="field"></select>
+                <p class="form-error" id="fieldError" role="alert"></p>
+              </div>
+            </div>
+            <button class="btn btn--dark form-submit" type="submit">حفظ التعديلات</button>
+            <div class="meta" id="meta"></div>
+          </form>
+
+          <form class="form-card" id="passwordForm" novalidate>
+            <h2>تغيير كلمة المرور</h2>
+            <p class="form-alert" id="passwordAlert" role="alert"></p>
+            <div class="form-row">
+              <label for="currentPassword">كلمة المرور الحالية</label>
+              <input id="currentPassword" name="currentPassword" type="password" dir="ltr" autocomplete="current-password" required>
+              <p class="form-error" id="currentPasswordError" role="alert"></p>
+            </div>
+            <div class="form-row">
+              <label for="newPassword">كلمة المرور الجديدة</label>
+              <input id="newPassword" name="newPassword" type="password" dir="ltr" autocomplete="new-password" required>
+              <p class="form-hint">8 أحرف على الأقل، حروف وأرقام</p>
+              <p class="form-error" id="newPasswordError" role="alert"></p>
+            </div>
+            <button class="btn btn--light form-submit" type="submit">تغيير كلمة المرور</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="brand">مرتكز بابل</div>
+      <small>منصة للتأهيل المهني لطلبة وشباب بابل، العراق · <a href="privacy.html">سياسة الخصوصية</a></small>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

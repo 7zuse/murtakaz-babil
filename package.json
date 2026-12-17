@@ -1,0 +1,13 @@
+{
+  "name": "murtakaz-babil",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev public --d1 DB=murtakaz-db --binding MIN_AGE=16 --binding SETUP_TOKEN=local-setup-token-123",
+    "db:local": "node scripts/init-local-db.mjs",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

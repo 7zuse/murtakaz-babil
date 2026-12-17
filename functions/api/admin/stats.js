@@ -1,0 +1,36 @@
+import { json } from '../../../lib/http.js';
+import { requireRole } from '../../../lib/auth.js';
+
+export async function onRequestGet(context) {
+  requireRole(context, 'admin', 'viewer');
+  const db = context.env.DB;
+  const U = "FROM users WHERE role = 'user'";
+  const [totals, perDay, perField, perStatus, ages] = await db.batch([
+    db.prepare(`SELECT COUNT(*) AS total,
+                       SUM(created_at >= date('now', '-6 days')) AS last7,
+                       SUM(created_at >= date('now', '-29 days')) AS last30,
+                       SUM(created_at >= date('now')) AS today,
+                       SUM(last_login_at IS NOT NULL) AS loggedIn
+                ${U}`),
+    db.prepare(`SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS n ${U} AND created_at >= date('now', '-29 days') GROUP BY day ORDER BY day`),
+    db.prepare(`SELECT field AS label, COUNT(*) AS n ${U} GROUP BY field ORDER BY n DESC`),
+    db.prepare(`SELECT status AS label, COUNT(*) AS n ${U} GROUP BY status ORDER BY n DESC`),
+    db.prepare(`SELECT CASE
+                  WHEN age < 18 THEN 'أقل من 18'
+                  WHEN age <= 22 THEN '18–22'
+                  WHEN age <= 26 THEN '23–26'
+                  WHEN age <= 30 THEN '27–30'
+                  ELSE 'أكثر من 30' END AS label, COUNT(*) AS n
+                FROM (SELECT CAST((julianday('now') - julianday(birth_date)) / 365.25 AS INTEGER) AS age ${U})
+                GROUP BY label ORDER BY MIN(age)`),
+  ]);
+  const t = totals.results[0];
+  return json({
+    ok: true,
+    totals: { total: t.total || 0, last7: t.last7 || 0, last30: t.last30 || 0, today: t.today || 0, loggedIn: t.loggedIn || 0 },
+    perDay: perDay.results,
+    perField: perField.results,
+    perStatus: perStatus.results,
+    perAge: ages.results,
+  });
+}
