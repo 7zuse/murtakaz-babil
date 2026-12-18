@@ -48,6 +48,10 @@ Arabic (RTL) is the default. The **English** button in the header switches to En
 - CSV export guards against spreadsheet formula injection.
 - No secrets in the repo: tokens live only in Cloudflare environment variables.
 
+**Cloudflare settings that matter (Worker → Settings → Builds):** *Production branch* must be `main`, and the production
+*Deploy command* must be `npx wrangler deploy`. Other branches build as previews (`wrangler preview` is a beta command that
+needs a separate preview database, so a red preview check on a branch is expected and does not block a merge).
+
 ## Two ways to deploy
 
 The same code runs either as a **Cloudflare Worker** (Workers & Pages → Workers → Import a repository;
