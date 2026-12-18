@@ -4,6 +4,8 @@ import { validateProfile, validatePassword, duplicateError, ROLES } from '../../
 import { hashPassword } from '../../../../lib/crypto.js';
 import { destroyAllSessions } from '../../../../lib/session.js';
 import { audit, diff } from '../../../../lib/audit.js';
+import { publicAssessment } from '../../../../lib/assessment.js';
+import { eraseUser } from '../../../../lib/erase.js';
 
 async function load(env, id) {
   if (!/^\d+$/.test(String(id))) throw new HttpError('مستخدم غير موجود', 404);
@@ -18,7 +20,8 @@ export async function onRequestGet(context) {
   const history = await context.env.DB.prepare(
     'SELECT id, actor_email, action, details, created_at FROM audit_log WHERE target_user_id = ? ORDER BY id DESC LIMIT 50'
   ).bind(row.id).all();
-  return json({ ok: true, user: publicUser(row), history: history.results });
+  const assessment = await context.env.DB.prepare('SELECT * FROM assessments WHERE user_id = ?').bind(row.id).first();
+  return json({ ok: true, user: publicUser(row), assessment: publicAssessment(assessment), history: history.results });
 }
 
 export async function onRequestPut(context) {
@@ -59,4 +62,15 @@ export async function onRequestPut(context) {
   }
 
   return json({ ok: true, user: publicUser(await load(env, before.id)) });
+}
+
+// Permanently delete a user and their data (for example when they ask by phone or email).
+export async function onRequestDelete(context) {
+  const { request, env } = context;
+  const admin = requireRole(context, 'admin');
+  const before = await load(env, context.params.id);
+  if (before.id === admin.id) throw new HttpError('لا يمكنك حذف حسابك من هنا', 422);
+  await eraseUser(env, before.id);
+  await audit(env, request, admin, 'admin.user_delete', before.id, { id: before.id, role: before.role });
+  return json({ ok: true });
 }

@@ -5,7 +5,8 @@ export async function onRequestGet(context) {
   requireRole(context, 'admin', 'viewer');
   const db = context.env.DB;
   const U = "FROM users WHERE role = 'user'";
-  const [totals, perDay, perField, perStatus, ages] = await db.batch([
+  const A = "FROM assessments a JOIN users u ON u.id = a.user_id WHERE u.role = 'user'";
+  const [totals, perDay, perField, perStatus, ages, assess, perReadiness, perSkill] = await db.batch([
     db.prepare(`SELECT COUNT(*) AS total,
                        SUM(created_at >= date('now', '-6 days')) AS last7,
                        SUM(created_at >= date('now', '-29 days')) AS last30,
@@ -23,14 +24,21 @@ export async function onRequestGet(context) {
                   ELSE 'أكثر من 30' END AS label, COUNT(*) AS n
                 FROM (SELECT CAST((julianday('now') - julianday(birth_date)) / 365.25 AS INTEGER) AS age ${U})
                 GROUP BY label ORDER BY MIN(age)`),
+    db.prepare(`SELECT COUNT(*) AS n, ROUND(AVG(a.readiness)) AS avgReadiness ${A}`),
+    db.prepare(`SELECT a.readiness_level AS label, COUNT(*) AS n ${A} GROUP BY label ORDER BY MIN(a.readiness) DESC`),
+    db.prepare(`SELECT j.value AS label, COUNT(*) AS n ${A.replace('FROM assessments a', 'FROM assessments a, json_each(a.skills) j')} GROUP BY label ORDER BY n DESC LIMIT 12`),
   ]);
+  const as = assess.results[0];
   const t = totals.results[0];
   return json({
     ok: true,
-    totals: { total: t.total || 0, last7: t.last7 || 0, last30: t.last30 || 0, today: t.today || 0, loggedIn: t.loggedIn || 0 },
+    totals: { total: t.total || 0, last7: t.last7 || 0, last30: t.last30 || 0, today: t.today || 0, loggedIn: t.loggedIn || 0,
+              assessed: as.n || 0, avgReadiness: as.avgReadiness ?? null },
     perDay: perDay.results,
     perField: perField.results,
     perStatus: perStatus.results,
     perAge: ages.results,
+    perReadiness: perReadiness.results,
+    perSkill: perSkill.results,
   });
 }

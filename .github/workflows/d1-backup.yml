@@ -1,0 +1,64 @@
+# Daily encrypted backup of the D1 database, kept 30 days as a GitHub Actions artifact.
+# The repository is public, so the file is encrypted before upload: only someone with BACKUP_PASSPHRASE can open it.
+#
+# One-time setup (repo → Settings → Secrets and variables → Actions → New repository secret):
+#   CLOUDFLARE_API_TOKEN   Cloudflare → My Profile → API Tokens → Create token → permission "Account · D1 · Edit"
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare dashboard → Workers & Pages → Account ID (right side)
+#   BACKUP_PASSPHRASE      a long random password; keep a copy somewhere safe (without it backups can't be opened)
+#
+# Restore: download the artifact, then
+#   gpg --batch --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" -d mortakaz-YYYY-MM-DD.sql.gpg > backup.sql
+#   npx wrangler d1 execute mortakaz --remote --file backup.sql
+name: D1 backup
+
+on:
+  schedule:
+    - cron: '30 0 * * *'   # every day 00:30 UTC (03:30 Baghdad)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        id: check
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ] || [ -z "$PASS" ]; then
+            echo "::warning::Backup skipped: add CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and BACKUP_PASSPHRASE secrets."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Export D1
+        if: steps.check.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 d1 export mortakaz --remote --output backup.sql
+
+      - name: Encrypt
+        if: steps.check.outputs.ready == 'true'
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          name="mortakaz-$(date -u +%Y-%m-%d).sql.gpg"
+          gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 --passphrase "$PASS" -o "$name" backup.sql
+          shred -u backup.sql
+          echo "NAME=$name" >> "$GITHUB_ENV"
+
+      - name: Upload
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}
+          retention-days: 30
+          if-no-files-found: error

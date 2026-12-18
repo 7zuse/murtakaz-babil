@@ -12,7 +12,7 @@ No build step, no framework. Everything runs on Cloudflare's free tier.
 | Path | What |
 |---|---|
 | `public/index.html`, `public/register.html`, `public/css/style.css`, `register.css` | The GUI as designed (look unchanged). `register.html` now saves to the server and has password + consent fields. |
-| `public/login.html`, `profile.html`, `admin.html`, `setup.html`, `privacy.html` | New pages, built only from the GUI's own colours, fonts and components (`css/app.css`). |
+| `public/login.html`, `profile.html`, `skills.html`, `admin.html`, `setup.html`, `privacy.html`, `terms.html` | New pages, built only from the GUI's own colours, fonts and components (`css/app.css`). |
 | `functions/_middleware.js` | Security headers, CSRF check, page guards for `/profile` and `/admin`, error handling. |
 | `functions/api/*` | The API (see below). |
 | `lib/*` | Shared server code: validation, password hashing, sessions, rate limits, audit log. |
@@ -66,7 +66,10 @@ You need: the Cloudflare account, the D1 database you already created, and this 
 Cloudflare dashboard → **Storage & Databases → D1** → open your database → **Console**.
 Paste the whole content of [`migrations/0001_init_console.sql`](migrations/0001_init_console.sql) (same schema, no comments: the console joins lines, so `--` comments would hide the SQL) and click Execute.
 
-(Or from a computer with Node.js: `npx wrangler d1 execute <your-db-name> --remote --file migrations/0001_init.sql`.)
+Then do the same with [`migrations/0002_skills_pages_console.sql`](migrations/0002_skills_pages_console.sql) (skills form and admin pages).
+**Already running the site?** Only run `0002_skills_pages_console.sql`; it adds two new tables and changes nothing else.
+
+(Or from a computer with Node.js: `npx wrangler d1 execute <your-db-name> --remote --file migrations/0001_init.sql`, then the same with `0002_skills_pages.sql`.)
 
 ### 2. Create the Pages project
 **Workers & Pages → Create → Pages → Connect to Git** → pick `7zuse/murtakaz-babil`.
@@ -126,12 +129,51 @@ To refresh, download a new file and replace it.
 Anyone with that token can download all users' data: keep it secret, and change it in Cloudflare if it leaks.
 Every token download is written to the audit log as `powerbi-token`.
 
+## Skills & readiness form
+`/skills.html` (linked from the account page and after registration). Four parts plus a 6-question test:
+skills (fixed list + free text), experience, career goals, how ready the user feels (1–5).
+The correct test answers stay on the server (`lib/assessment.js`) and are never sent to the browser.
+
+**Readiness score (0–100)** = test 50% + experience 25% + self-rating 25%.
+70+ = «جاهز لسوق العمل», 45–69 = «قريب من الجاهزية», under 45 = «يحتاج إلى تأهيل».
+To change questions, skills or weights, edit `lib/assessment.js` (add the English text to `public/js/i18n.js`).
+
+The answers appear in the dashboard (user dialog, KPIs, readiness and top-skills charts) and as extra columns in the CSV export
+for Power BI: `skills` (`a | b | c`), `experience_years`, `goal_job`, `goal_field`, `work_type`, `self_rating`, `test_score`, `readiness`, `readiness_level`, ….
+In Power BI, after this update, open the query and click **Refresh preview** so it picks up the new columns.
+
+## Site pages (admins)
+Dashboard → **الصفحات**: create, edit and delete pages such as "Contact us" or "About". A page lives at `/p/<link>` and,
+if ticked, gets a link in every page's footer. The content is plain text, never HTML (so nothing typed there can run as code):
+blank line = new paragraph, `## ` = heading, `- ` = bullet, `https://…` links become clickable.
+
+## User data: download and delete
+- **Download my data** (account page): a JSON file with the profile, skills form, activity and sessions.
+- **Delete my account** (account page, password required): removes the account, sessions and skills form for good, and
+  removes personal values from the audit log (the log keeps that an action happened, without the details).
+- **Admin delete** (dashboard → user → «حذف المستخدم وبياناته نهائياً»): the same, for requests that come by phone or in person.
+  Staff accounts can't delete themselves; another admin does it.
+
+## Backups
+Three layers:
+1. **D1 Time Travel** (built in, nothing to set up): Cloudflare can restore the database to any minute of the last 30 days
+   (7 days on the free plan). Dashboard → D1 → database → **Time Travel**, or `npx wrangler d1 time-travel restore mortakaz --timestamp=…`.
+2. **Download from the dashboard**: admins click **نسخة احتياطية (SQL)** for a full `.sql` file (users, skills, pages, audit log).
+   It contains personal data and password hashes: store it somewhere private. Restore into an empty database after the schema:
+   `npx wrangler d1 execute mortakaz --remote --file murtakaz-backup-….sql` (or paste it in the D1 console).
+3. **Daily encrypted backup on GitHub** (`.github/workflows/d1-backup.yml`): every day at 03:30 Baghdad time, exported with wrangler,
+   encrypted with AES-256, kept 30 days as a workflow artifact. The repo is public, so the file is useless without the passphrase.
+   It stays switched off until you add three repo secrets (Settings → Secrets and variables → Actions):
+   `CLOUDFLARE_API_TOKEN` (Cloudflare → My Profile → API Tokens → Create → permission *Account · D1 · Edit*),
+   `CLOUDFLARE_ACCOUNT_ID`, and `BACKUP_PASSPHRASE` (a long random password; keep a copy, without it backups can't be opened).
+   Test it once from the Actions tab → **D1 backup** → *Run workflow*.
+
 ## Local development
 
 ```bash
 npm install
 npm run dev            # starts http://localhost:8788 with a local D1
-npm run db:local       # first time only, in another terminal: creates the tables locally
+npm run db:local       # first time only, in another terminal: creates the tables locally (all migrations)
 BASE=http://localhost:8788 node test/smoke.mjs
 ```
 (`db:local` needs the dev server to have answered one request first, e.g. open `/api/me`.) Local admin: open
@@ -141,8 +183,6 @@ BASE=http://localhost:8788 node test/smoke.mjs
 - **Minimum age** is the `MIN_AGE` setting (default 16) until the customer decides.
 - **Forgotten password:** there is no email service, so an admin resets it from the dashboard
   (edit user → new password). Email-based reset needs a mail provider.
-- **Deleting an account** on request: not in the UI yet (deliberately, to avoid accidental data loss);
-  can be done in the D1 console: `DELETE FROM users WHERE id = …;`.
-- **Privacy text** in `privacy.html` is a draft; the customer should review it.
-- More profile fields from the proposal (experience, skills tests, goals, readiness) can be added
-  with a new migration once the customer confirms them.
+- **Privacy policy and terms** (`privacy.html`, `terms.html`) are a sensible starting text, not legal advice: the customer
+  should review them and add a contact (e.g. an admin page "تواصل معنا").
+- **Test questions and readiness weights** are a first version; the customer may want their own.

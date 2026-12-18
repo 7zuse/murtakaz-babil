@@ -32,7 +32,10 @@
   const ACTION_LABEL = {
     'user.register': 'تسجيل جديد', 'user.self_update': 'تعديل ذاتي', 'user.password_change': 'تغيير كلمة المرور',
     'admin.user_update': 'تعديل من الإدارة', 'admin.user_update_role': 'تغيير الدور', 'admin.password_reset': 'إعادة تعيين كلمة المرور',
-    'admin.setup': 'إنشاء المدير', 'export.csv': 'تصدير CSV', 'login.fail': 'دخول فاشل', 'login.staff': 'دخول موظف'
+    'admin.setup': 'إنشاء المدير', 'export.csv': 'تصدير CSV', 'login.fail': 'دخول فاشل', 'login.staff': 'دخول موظف',
+    'user.assessment': 'استبيان المهارات', 'user.data_export': 'تنزيل بياناته', 'user.self_delete': 'حذف حسابه',
+    'admin.user_delete': 'حذف مستخدم', 'page.create': 'إنشاء صفحة', 'page.update': 'تعديل صفحة', 'page.delete': 'حذف صفحة',
+    'backup.download': 'تنزيل نسخة احتياطية'
   };
 
   // ---------- tabs ----------
@@ -45,6 +48,7 @@
     if (name === 'users') loadUsers();
     if (name === 'audit') loadAudit();
     if (name === 'stats') loadStats();
+    if (name === 'pages') loadPages();
   }
 
   // ---------- metrics ----------
@@ -94,9 +98,10 @@
     if (!s.ok) return;
     const k = $('kpis');
     k.textContent = '';
-    [['total', 'إجمالي المسجّلين'], ['today', 'اليوم'], ['last7', 'آخر 7 أيام'], ['last30', 'آخر 30 يوماً'], ['loggedIn', 'عادوا وسجّلوا الدخول']].forEach(function (x) {
+    [['total', 'إجمالي المسجّلين'], ['today', 'اليوم'], ['last7', 'آخر 7 أيام'], ['last30', 'آخر 30 يوماً'], ['loggedIn', 'عادوا وسجّلوا الدخول'], ['assessed', 'أكملوا استبيان المهارات'], ['avgReadiness', 'متوسط الجاهزية']].forEach(function (x) {
       const d = el('div', null, 'kpi');
-      d.appendChild(el('b', s.totals[x[0]]));
+      const v = s.totals[x[0]];
+      d.appendChild(el('b', x[0] === 'avgReadiness' ? (v === null ? '—' : v + '%') : v));
       d.appendChild(el('span', x[1]));
       k.appendChild(d);
     });
@@ -104,6 +109,8 @@
     bars($('chartField'), s.perField);
     bars($('chartStatus'), s.perStatus);
     bars($('chartAge'), s.perAge);
+    bars($('chartReadiness'), s.perReadiness);
+    bars($('chartSkills'), s.perSkill);
   }
 
   // ---------- users ----------
@@ -186,6 +193,8 @@
     const readOnly = me.role !== 'admin';
     editForm.querySelectorAll('input, select').forEach(function (i) { i.disabled = readOnly; });
 
+    showAssessment(res.assessment);
+
     const h = $('history');
     h.textContent = '';
     h.appendChild(el('li', 'سجل التعديلات على هذا المستخدم:'));
@@ -196,6 +205,33 @@
   }
 
   $('cancelBtn').addEventListener('click', function () { dialog.close(); });
+
+  function showAssessment(a) {
+    const box = $('assessmentBox');
+    box.textContent = '';
+    if (!a) { box.appendChild(el('p', 'لم يملأ استبيان المهارات بعد', 'empty')); return; }
+    const dl = el('dl');
+    [
+      ['الجاهزية', a.readiness + '% · ' + a.readinessLevel],
+      ['نتيجة الاختبار', a.testScore + ' من ' + a.testTotal],
+      ['المهارات', a.skills.join('، ') + (a.otherSkills ? '، ' + a.otherSkills : '')],
+      ['الخبرة', a.experienceYears + (a.experience ? ' · ' + a.experience : '')],
+      ['الهدف المهني', a.goalJob + ' · ' + a.goalField + ' · ' + a.workType],
+      ['ما يحتاجه', a.goalText || '—'],
+      ['التقييم الذاتي', a.selfRating + ' من 5']
+    ].forEach(function (r) { dl.appendChild(el('dt', r[0])); dl.appendChild(el('dd', r[1])); });
+    box.appendChild(el('h3', 'استبيان المهارات والجاهزية'));
+    box.appendChild(dl);
+  }
+
+  $('deleteUserBtn').addEventListener('click', async function () {
+    if (!editing || me.role !== 'admin') return;
+    if (!confirm('حذف ' + editing.fullName + ' وكل بياناته نهائياً؟ لا يمكن التراجع.')) return;
+    const res = await MB.call('DELETE', '/api/admin/users/' + editing.id);
+    if (!res.ok) { MB.alertBox($('editAlert'), res.error); return; }
+    dialog.close();
+    loadUsers();
+  });
 
   editForm.addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -213,6 +249,70 @@
     if (!res.ok) { MB.showErrors(editForm, res.fields); MB.alertBox($('editAlert'), res.error); return; }
     dialog.close();
     loadUsers();
+  });
+
+  // ---------- pages ----------
+  const pageForm = $('pageForm');
+  let editingPage = null;
+
+  function resetPageForm(p) {
+    editingPage = p || null;
+    MB.alertBox($('pageAlert'), '');
+    MB.showErrors(pageForm, {});
+    pageForm.title.value = p ? p.title : '';
+    pageForm.slug.value = p ? p.slug : '';
+    pageForm.body.value = p ? p.body : '';
+    pageForm.showInFooter.checked = p ? p.showInFooter : true;
+    $('pageFormTitle').textContent = p ? 'تعديل: ' + p.title : 'صفحة جديدة';
+  }
+
+  async function loadPages() {
+    const res = await MB.call('GET', '/api/admin/pages');
+    const tbody = $('pageRows');
+    tbody.textContent = '';
+    if (!res.ok) return;
+    res.pages.forEach(function (p) {
+      const tr = document.createElement('tr');
+      tr.appendChild(el('td', p.title));
+      const link = el('td'); link.dir = 'ltr';
+      const a = el('a', '/p/' + p.slug, 'link'); a.href = '/p/' + p.slug; a.target = '_blank';
+      link.appendChild(a); tr.appendChild(link);
+      tr.appendChild(el('td', fmtDate(p.updatedAt)));
+      const td = el('td');
+      const edit = el('button', 'تعديل', 'btn btn--light btn--sm'); edit.type = 'button';
+      edit.addEventListener('click', function () { resetPageForm(p); pageForm.scrollIntoView({ behavior: 'smooth' }); });
+      const del = el('button', 'حذف', 'btn btn--danger btn--sm'); del.type = 'button';
+      del.addEventListener('click', async function () {
+        if (!confirm('حذف الصفحة «' + p.title + '» نهائياً؟')) return;
+        const r = await MB.call('DELETE', '/api/admin/pages/' + p.id);
+        if (!r.ok) { MB.alertBox($('pageAlert'), r.error); return; }
+        if (editingPage && editingPage.id === p.id) resetPageForm();
+        loadPages();
+      });
+      td.appendChild(edit); td.appendChild(document.createTextNode(' ')); td.appendChild(del);
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    });
+    if (!res.pages.length) {
+      const tr = document.createElement('tr');
+      const td = el('td', 'لا توجد صفحات بعد', 'empty'); td.colSpan = 4;
+      tr.appendChild(td); tbody.appendChild(tr);
+    }
+  }
+
+  $('pageNew').addEventListener('click', function () { resetPageForm(); });
+  pageForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    MB.alertBox($('pageAlert'), '');
+    MB.showErrors(pageForm, {});
+    const body = { title: pageForm.title.value, slug: pageForm.slug.value, body: pageForm.body.value, showInFooter: pageForm.showInFooter.checked };
+    const res = editingPage
+      ? await MB.call('PUT', '/api/admin/pages/' + editingPage.id, body)
+      : await MB.call('POST', '/api/admin/pages', body);
+    if (!res.ok) { MB.showErrors(pageForm, res.fields); MB.alertBox($('pageAlert'), res.error); return; }
+    resetPageForm(res.page);
+    MB.alertBox($('pageAlert'), 'تم حفظ الصفحة', true);
+    loadPages();
   });
 
   // ---------- audit ----------

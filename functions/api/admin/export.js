@@ -10,6 +10,11 @@ const COLUMNS = [
   ['id', 'id'], ['full_name', 'full_name'], ['phone', 'phone'], ['email', 'email'],
   ['birth_date', 'birth_date'], ['age', 'age'], ['status', 'status'], ['field', 'field'],
   ['created_at', 'registered_at'], ['last_login_at', 'last_login_at'], ['updated_at', 'updated_at'],
+  // skills & readiness form (empty until the user fills it)
+  ['skills', 'skills'], ['other_skills', 'other_skills'], ['experience_years', 'experience_years'], ['experience', 'experience'],
+  ['goal_job', 'goal_job'], ['goal_field', 'goal_field'], ['work_type', 'work_type'], ['goal_text', 'goal_text'],
+  ['self_rating', 'self_rating'], ['test_score', 'test_score'], ['test_total', 'test_total'],
+  ['readiness', 'readiness'], ['readiness_level', 'readiness_level'], ['assessed_at', 'assessed_at'],
 ];
 
 function cell(v) {
@@ -29,11 +34,19 @@ export async function onRequestGet(context) {
 
   const { sql, args } = userFilters(new URL(request.url));
   const rows = await env.DB.prepare(
-    `SELECT id, full_name, phone, email, birth_date,
-            CAST((julianday('now') - julianday(birth_date)) / 365.25 AS INTEGER) AS age,
-            status, field, created_at, last_login_at, updated_at
-       FROM users ${sql} ORDER BY id`
+    `SELECT * FROM (
+       SELECT u.id, u.full_name, u.phone, u.email, u.birth_date,
+              CAST((julianday('now') - julianday(u.birth_date)) / 365.25 AS INTEGER) AS age,
+              u.status, u.field, u.role, u.created_at, u.last_login_at, u.updated_at,
+              a.skills, a.other_skills, a.experience_years, a.experience, a.goal_job, a.goal_field, a.work_type,
+              a.goal_text, a.self_rating, a.test_score, a.test_total, a.readiness, a.readiness_level, a.updated_at AS assessed_at
+         FROM users u LEFT JOIN assessments a ON a.user_id = u.id
+     ) ${sql} ORDER BY id`
   ).bind(...args).all();
+  for (const r of rows.results) {
+    // "a | b | c" reads better in Excel / Power BI than a JSON array
+    if (r.skills) { try { r.skills = JSON.parse(r.skills).join(' | '); } catch {} }
+  }
 
   const lines = [COLUMNS.map((c) => c[1]).join(',')];
   for (const r of rows.results) lines.push(COLUMNS.map(([k]) => cell(r[k])).join(','));

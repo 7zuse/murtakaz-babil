@@ -91,9 +91,106 @@ assert.equal(r.status, 401);
 r = await anon.call('GET', '/admin.html');
 assert.equal(r.status, 302);
 
+// skills & readiness form
+r = await user.call('GET', '/api/me/assessment');
+assert.equal(r.status, 200); assert.equal(r.data.assessment, null);
+assert.equal(r.data.test.length, 6);
+assert.ok(!JSON.stringify(r.data.test).includes('answer'), 'correct answers are not sent to the browser');
+const form = {
+  skills: [r.data.options.skills[0], r.data.options.skills[1]], otherSkills: 'Photoshop', experienceYears: r.data.options.experienceYears[2],
+  experience: 'تدريب صيفي', goalJob: 'مطوّر ويب', goalField: r.data.options.fields[0], workType: r.data.options.workTypes[0],
+  goalText: 'دورة متقدمة', selfRating: 4, answers: { q1: 'a', q2: 'b', q3: 'c', q4: 'a', q5: 'd', q6: 'a' },
+};
+r = await user.call('PUT', '/api/me/assessment', { ...form, answers: { q1: 'a' } });
+assert.equal(r.status, 422); assert.ok(r.data.fields.test);
+r = await user.call('PUT', '/api/me/assessment', { ...form, skills: ['<script>'] });
+assert.equal(r.status, 422); assert.ok(r.data.fields.skills);
+r = await user.call('PUT', '/api/me/assessment', form);
+assert.equal(r.status, 200, JSON.stringify(r.data));
+assert.equal(r.data.assessment.testScore, 5);
+// 5/6*50 + 70/4 + 3/4*25 = 41.67 + 17.5 + 18.75 = 78
+assert.equal(r.data.assessment.readiness, 78);
+assert.equal(r.data.assessment.readinessLevel, 'جاهز لسوق العمل');
+r = await admin.call('GET', '/api/admin/users/' + id);
+assert.equal(r.data.assessment.goalJob, 'مطوّر ويب');
+r = await admin.call('GET', '/api/admin/stats');
+assert.ok(r.data.totals.assessed >= 1); assert.ok(r.data.perSkill.length >= 1);
+r = await admin.call('GET', '/api/admin/export?q=' + encodeURIComponent(reg.email));
+assert.ok(r.data.split('\r\n')[0].includes('readiness_level'));
+assert.ok(r.data.includes('مطوّر ويب'));
+
+// admin pages
+r = await user.call('POST', '/api/admin/pages', { title: 'x', slug: 'x', body: 'x' });
+assert.equal(r.status, 403, 'normal users cannot create pages');
+const slug = 'test-' + rnd;
+r = await admin.call('POST', '/api/admin/pages', { title: 'تواصل معنا', slug: 'Bad Slug!', body: 'x' });
+assert.equal(r.status, 422); assert.ok(r.data.fields.slug);
+r = await admin.call('POST', '/api/admin/pages', { title: 'تواصل <معنا>', slug, body: '## عنوان\nفقرة <b>x</b> https://example.com/a?b=1&c=2\n\n- نقطة\n- <img src=x onerror=alert(1)>' });
+assert.equal(r.status, 201, JSON.stringify(r.data));
+const pageId = r.data.page.id;
+r = await admin.call('POST', '/api/admin/pages', { title: 'dup', slug, body: 'x' });
+assert.equal(r.status, 409);
+r = await anon.call('GET', '/p/' + slug);
+assert.equal(r.status, 200);
+assert.ok(r.data.includes('<h2>عنوان</h2>'));
+assert.ok(r.data.includes('&lt;img src=x onerror=alert(1)&gt;') && !r.data.includes('<img src=x'), 'page body is escaped');
+assert.ok(r.data.includes('تواصل &lt;معنا&gt;'));
+assert.ok(r.data.includes('href="https://example.com/a?b=1&amp;c=2"'));
+assert.ok(r.headers.get('content-security-policy'), 'security headers on custom pages');
+r = await anon.call('GET', '/api/pages');
+assert.ok(r.data.pages.some((p) => p.slug === slug));
+r = await admin.call('PUT', '/api/admin/pages/' + pageId, { title: 'تواصل معنا', showInFooter: false });
+assert.equal(r.data.page.title, 'تواصل معنا');
+r = await anon.call('GET', '/api/pages');
+assert.ok(!r.data.pages.some((p) => p.slug === slug), 'hidden from footer');
+r = await admin.call('DELETE', '/api/admin/pages/' + pageId);
+assert.equal(r.status, 200);
+r = await anon.call('GET', '/p/' + slug);
+assert.equal(r.status, 404);
+
+// backup
+r = await user.call('GET', '/api/admin/backup');
+assert.equal(r.status, 403);
+r = await admin.call('GET', '/api/admin/backup');
+assert.equal(r.status, 200);
+assert.ok(r.data.includes('INSERT OR REPLACE INTO users') && r.data.includes(reg.email));
+assert.ok(!r.data.includes('INTO sessions'), 'sessions are not in the backup');
+
+// download my data
+r = await user.call('GET', '/api/me/export');
+assert.equal(r.status, 200);
+assert.equal(r.data.profile.email, reg.email);
+assert.equal(r.data.skillsAndReadiness.goalJob, 'مطوّر ويب');
+assert.ok(!JSON.stringify(r.data).includes('password_hash'));
+
+// delete my account
+r = await user.call('POST', '/api/me/delete', { password: 'wrong-pass1' });
+assert.equal(r.status, 422);
+r = await user.call('POST', '/api/me/delete', { password: reg.password }, { origin: 'https://evil.example' });
+assert.equal(r.status, 403, 'CSRF check on delete');
+r = await user.call('POST', '/api/me/delete', { password: reg.password });
+assert.equal(r.status, 200);
+r = await user.call('GET', '/api/me');
+assert.equal(r.status, 401, 'signed out after delete');
+r = await admin.call('GET', '/api/admin/users/' + id);
+assert.equal(r.status, 404, 'user is gone');
+r = await admin.call('GET', '/api/admin/backup');
+assert.ok(!r.data.includes(reg.email), 'no personal data left (audit details scrubbed)');
+
+// admin deletes a user
+const other = client();
+r = await other.call('POST', '/api/register', { ...reg, email: `del${rnd}@example.com`, phone: '0750' + rnd.slice(0, 7) });
+assert.equal(r.status, 201, JSON.stringify(r.data));
+r = await admin.call('GET', '/api/admin/users?q=' + encodeURIComponent(`del${rnd}@example.com`));
+const otherId = r.data.users[0].id;
+r = await admin.call('DELETE', '/api/admin/users/' + otherId);
+assert.equal(r.status, 200);
+r = await other.call('GET', '/api/me');
+assert.equal(r.status, 401);
+
 // login lockout / rate limit
 let last;
-for (let i = 0; i < 9; i++) last = await anon.call('POST', '/api/login', { email: reg.email, password: 'wrong-pass1' });
+for (let i = 0; i < 9; i++) last = await anon.call('POST', '/api/login', { email: 'admin@example.com', password: 'wrong-pass1' });
 assert.equal(last.status, 429, 'account locked after repeated failures');
 
 console.log('smoke test passed');

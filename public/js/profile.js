@@ -31,6 +31,32 @@
     fill(me.user);
   });
 
+  // skills & readiness summary
+  MB.call('GET', '/api/me/assessment').then(function (r) {
+    if (!r.ok || !r.assessment) return;
+    const a = r.assessment;
+    document.getElementById('skillsStatus').textContent = 'آخر تحديث للاستبيان: ' + fmt(a.updatedAt);
+    document.getElementById('readinessScore').textContent = a.readiness + '%';
+    document.getElementById('readinessLevel').textContent = a.readinessLevel;
+    document.getElementById('readinessTest').textContent = 'نتيجة الاختبار: ' + a.testScore + ' من ' + a.testTotal;
+    document.getElementById('readiness').hidden = false;
+    document.getElementById('skillsBtn').textContent = 'تعديل الاستبيان';
+  });
+
+  // delete my account
+  const delForm = document.getElementById('deleteForm');
+  const delAlert = document.getElementById('deleteAlert');
+  delForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    MB.alertBox(delAlert, '');
+    MB.showErrors(delForm, {});
+    if (!delForm.deleteConfirm.checked) { MB.alertBox(delAlert, 'ضع علامة على «أفهم أن الحذف نهائي» للمتابعة'); return; }
+    if (!delForm.deletePassword.value) { MB.showErrors(delForm, { deletePassword: 'اكتب كلمة المرور' }); return; }
+    const res = await MB.call('POST', '/api/me/delete', { password: delForm.deletePassword.value });
+    if (!res.ok) { MB.showErrors(delForm, res.fields); MB.alertBox(delAlert, res.error); return; }
+    location.href = '/index.html?deleted=1';
+  });
+
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     MB.alertBox(alertEl, '');
