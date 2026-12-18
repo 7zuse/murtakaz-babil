@@ -13,6 +13,13 @@ import * as adminUser from '../functions/api/admin/users/[id].js';
 import * as adminStats from '../functions/api/admin/stats.js';
 import * as adminAudit from '../functions/api/admin/audit.js';
 import * as adminExport from '../functions/api/admin/export.js';
+import * as meAssessment from '../functions/api/me/assessment.js';
+import * as meExport from '../functions/api/me/export.js';
+import * as meDelete from '../functions/api/me/delete.js';
+import * as pages from '../functions/api/pages.js';
+import * as adminPages from '../functions/api/admin/pages/index.js';
+import * as adminPage from '../functions/api/admin/pages/[id].js';
+import * as pageView from '../functions/p/[slug].js';
 import { error } from '../lib/http.js';
 
 const ROUTES = [
@@ -28,7 +35,16 @@ const ROUTES = [
   ['/api/admin/stats', adminStats],
   ['/api/admin/audit', adminAudit],
   ['/api/admin/export', adminExport],
+  ['/api/me/assessment', meAssessment],
+  ['/api/me/export', meExport],
+  ['/api/me/delete', meDelete],
+  ['/api/pages', pages],
+  ['/api/admin/pages', adminPages],
+  [/^\/api\/admin\/pages\/([^/]+)$/, adminPage, ['id']],
 ];
+
+// Admin-made pages: /p/<slug>
+const PAGE_VIEW = /^\/p\/([^/]+)\/?$/;
 
 function match(pathname) {
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
@@ -59,6 +75,10 @@ export default {
         const h = handlerFor(route.mod, request.method === 'HEAD' ? 'GET' : request.method);
         if (!h) return error('الطريقة غير مسموحة', 405);
         return h({ request, env, params: route.params, data, waitUntil: ctx.waitUntil.bind(ctx) });
+      }
+      const pv = url.pathname.match(PAGE_VIEW);
+      if (pv && (request.method === 'GET' || request.method === 'HEAD')) {
+        return pageView.onRequestGet({ request, env, params: { slug: pv[1] }, data });
       }
       return env.ASSETS.fetch(request);
     };

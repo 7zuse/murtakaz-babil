@@ -265,7 +265,193 @@
     'يجب تسجيل الدخول': 'Please log in',
     'ليست لديك صلاحية': 'You do not have permission',
     'غير موجود': 'Not found',
-    'الطريقة غير مسموحة': 'Method not allowed'
+    'الطريقة غير مسموحة': 'Method not allowed',
+
+    // privacy & terms
+    'شروط الاستخدام': 'Terms of use',
+    'شروط الاستخدام — مرتكز بابل': 'Terms of use — Murtakaz Babil',
+    'مرتكز بابل · آخر تحديث: كانون الأول 2026': 'Murtakaz Babil · Last updated: December 2026',
+    'و': ' and ',
+    'توضّح هذه الصفحة ما البيانات التي يجمعها موقع مرتكز بابل، ولماذا، ومن يطّلع عليها، وكيف تتحكّم بها.': 'This page explains what data the Murtakaz Babil site collects, why, who can see it, and how you control it.',
+    'بيانات التسجيل: الاسم، رقم الهاتف، البريد الإلكتروني، تاريخ الميلاد، حالتك الدراسية أو المهنية، والمجال الذي يهمّك.': 'Registration details: name, phone number, email, date of birth, your study or work status, and the field you are interested in.',
+    'استبيان المهارات والجاهزية (اختياري): مهاراتك، خبرتك، أهدافك المهنية، تقييمك لجاهزيتك، وإجاباتك في الاختبار القصير ونتيجته.': 'Skills & readiness form (optional): your skills, experience, career goals, how ready you feel, and your short-test answers and score.',
+    'بيانات تقنية للحماية: عنوان IP، نوع المتصفح، وأوقات الدخول والتعديلات.': 'Technical data for security: IP address, browser type, and times of logins and edits.',
+    'لا نجمع بيانات الموقع الجغرافي، ولا نستخدم أدوات تتبّع إعلانية.': 'We do not collect your location and we do not use advertising trackers.',
+    'لبناء قاعدة بيانات عن مهارات الشباب في بابل واحتياجات سوق العمل، واقتراح الدورات المناسبة لك، والتواصل معك بشأن التدريب وفرص العمل ضمن مشروع مرتكز بابل. نعتمد على موافقتك التي تعطيها عند التسجيل.': 'To build a picture of young people’s skills in Babil and the needs of the job market, suggest suitable courses, and contact you about training and job opportunities within the Murtakaz Babil project. We rely on the consent you give when you register.',
+    'فريق مرتكز بابل المخوّل فقط، وكل عملية يجريها الفريق على بياناتك تُسجَّل في سجل تدقيق. تُعرض للشركاء والجهات الداعمة أرقام وإحصاءات مجمّعة لا تكشف هويتك. لا نبيع بياناتك ولا نشاركها لأغراض إعلانية.': 'Only the authorised Murtakaz Babil team, and every action the team takes on your data is recorded in an audit log. Partners and funders see only combined figures that do not identify you. We never sell your data or share it for advertising.',
+    'أين تُحفظ؟': 'Where is it stored?',
+    'تُحفظ البيانات على خدمات Cloudflare السحابية، وقد تكون الخوادم خارج العراق. الاتصال بالموقع مشفّر (HTTPS)، وكلمات المرور تُحفظ مشفّرة ولا يستطيع أحد قراءتها، بما في ذلك فريق الإدارة.': 'Data is stored on Cloudflare’s cloud services, and the servers may be outside Iraq. Connections to the site are encrypted (HTTPS), and passwords are stored hashed so nobody can read them, including the admin team.',
+    'كم نحتفظ بها؟': 'How long do we keep it?',
+    'ما دام حسابك موجوداً. يمكنك حذفه في أي وقت.': 'As long as your account exists. You can delete it at any time.',
+    'الاطلاع والتعديل:': 'View and edit:',
+    'من صفحة «حسابي» في أي وقت.': 'from the “My account” page at any time.',
+    'تنزيل بياناتك:': 'Download your data:',
+    'زر «تنزيل بياناتي» في صفحة حسابك يعطيك نسخة كاملة من كل ما نحفظه عنك.': 'the “Download my data” button on your account page gives you a full copy of everything we hold about you.',
+    'حذف حسابك:': 'Delete your account:',
+    'زر «حذف حسابي» في صفحة حسابك يحذف حسابك وبياناتك نهائياً. ويمكنك أيضاً طلب الحذف من فريق المشروع.': 'the “Delete my account” button on your account page removes your account and data for good. You can also ask the project team to delete it.',
+    'سحب الموافقة:': 'Withdraw consent:',
+    'بحذف حسابك.': 'by deleting your account.',
+    'ملفات تعريف الارتباط (Cookies)': 'Cookies',
+    'نستخدم ملف ارتباط واحداً ضرورياً لإبقائك مسجّلاً للدخول، ونحفظ اختيار اللغة في متصفحك. لا نستخدم ملفات ارتباط إعلانية.': 'We use one essential cookie to keep you logged in, and we save your language choice in your browser. We do not use advertising cookies.',
+    'التغييرات على هذه السياسة': 'Changes to this policy',
+    'إذا غيّرنا هذه السياسة تغييراً مهماً سنوضّح ذلك في الموقع. اطّلع أيضاً على': 'If we make an important change to this policy we will say so on the site. See also the',
+    'باستخدامك موقع مرتكز بابل وإنشاء حساب فيه، فإنك توافق على هذه الشروط.': 'By using the Murtakaz Babil site and creating an account, you agree to these terms.',
+    'الحساب': 'Your account',
+    'حساب واحد لكل شخص، ببيانات صحيحة وحقيقية.': 'One account per person, with true and accurate details.',
+    'أنت مسؤول عن سرّية كلمة المرور. لا تشاركها مع أحد، وغيّرها فوراً إذا شككت أن أحداً عرفها.': 'You are responsible for keeping your password secret. Do not share it, and change it straight away if you think someone knows it.',
+    'يجب أن يكون عمرك ضمن الحدّ الأدنى المذكور في صفحة التسجيل.': 'You must meet the minimum age shown on the registration page.',
+    'الاستخدام المقبول': 'Acceptable use',
+    'لا تُدخل بيانات شخص آخر دون إذنه.': 'Do not enter another person’s details without their permission.',
+    'لا تحاول الوصول إلى حسابات الآخرين أو تعطيل الموقع أو الالتفاف على وسائل الحماية.': 'Do not try to access other people’s accounts, disrupt the site, or get around its security.',
+    'لا تنشر محتوى مسيئاً أو مخالفاً للقانون في أي حقل.': 'Do not enter offensive or unlawful content in any field.',
+    'الاستبيان والاختبار': 'The form and the test',
+    'استبيان المهارات والاختبار القصير يساعداننا على فهم احتياجاتك واقتراح الدورات المناسبة. النتيجة تقديرية للتوجيه فقط، وليست شهادة رسمية، ولا تُستخدم وحدها لاتخاذ قرار بشأنك.': 'The skills form and short test help us understand your needs and suggest suitable courses. The result is an estimate for guidance only, not an official certificate, and is never used on its own to make a decision about you.',
+    'الخدمة': 'The service',
+    'نعمل على أن يبقى الموقع متاحاً وآمناً، لكن قد يتوقف مؤقتاً للصيانة. قد نعلّق أو نحذف حساباً يخالف هذه الشروط.': 'We work to keep the site available and secure, but it may pause for maintenance. We may suspend or delete an account that breaks these terms.',
+    'بياناتك': 'Your data',
+    'طريقة جمع بياناتك وحمايتها وحقوقك في تنزيلها وحذفها موضّحة في': 'How we collect and protect your data, and your rights to download and delete it, are explained in the',
+    'التعديلات': 'Changes',
+    'قد نحدّث هذه الشروط، وسننشر النسخة الجديدة في هذه الصفحة.': 'We may update these terms and will publish the new version on this page.',
+
+    // profile: skills summary, data, delete
+    'استبيان المهارات والجاهزية': 'Skills & readiness form',
+    'أخبرنا عن مهاراتك وخبرتك وأهدافك المهنية، وأجب عن اختبار قصير (6 أسئلة) لنعرف مدى جاهزيتك لسوق العمل.': 'Tell us about your skills, experience and career goals, and take a short test (6 questions) so we can see how ready you are for the job market.',
+    'ابدأ الاستبيان': 'Start the form',
+    'تعديل الاستبيان': 'Edit the form',
+    'بياناتك وخصوصيتك': 'Your data and privacy',
+    'يمكنك تنزيل نسخة كاملة من كل ما نحفظه عنك.': 'You can download a full copy of everything we hold about you.',
+    'تنزيل بياناتي': 'Download my data',
+    'حذف حسابي': 'Delete my account',
+    'سيُحذف حسابك وكل بياناتك نهائياً ولا يمكن استرجاعها.': 'Your account and all your data will be deleted for good and cannot be recovered.',
+    'اكتب كلمة المرور للتأكيد': 'Enter your password to confirm',
+    'أفهم أن الحذف نهائي': 'I understand this is permanent',
+    'حذف حسابي نهائياً': 'Delete my account for good',
+    'ضع علامة على «أفهم أن الحذف نهائي» للمتابعة': 'Tick “I understand this is permanent” to continue',
+    'اكتب كلمة المرور': 'Enter your password',
+    'كلمة المرور غير صحيحة': 'Wrong password',
+    'حسابات الفريق تُحذف من لوحة التحكم بواسطة مدير آخر': 'Staff accounts are deleted from the dashboard by another admin',
+    'أكمل استبيان المهارات': 'Fill in the skills form',
+
+    // skills form
+    'استبيان المهارات — مرتكز بابل': 'Skills form — Murtakaz Babil',
+    'مهاراتك، خبرتك، أهدافك، واختبار قصير': 'Your skills, experience, goals, and a short test',
+    'يستغرق نحو 5 دقائق. يمكنك تعديله لاحقاً من صفحة حسابك.': 'Takes about 5 minutes. You can edit it later from your account page.',
+    '1. مهاراتك': '1. Your skills',
+    'اختر كل ما تجيده.': 'Pick everything you are good at.',
+    'مهارات أخرى (اختياري)': 'Other skills (optional)',
+    '2. خبرتك': '2. Your experience',
+    'مدة خبرتك في العمل': 'How long have you worked?',
+    'صف خبرتك أو تدريبك باختصار (اختياري)': 'Briefly describe your experience or training (optional)',
+    '3. أهدافك المهنية': '3. Your career goals',
+    'الوظيفة أو العمل الذي تطمح إليه': 'The job or work you are aiming for',
+    'نوع العمل المفضّل': 'Preferred type of work',
+    'ما الذي تحتاجه لتحقيق هدفك؟ (اختياري)': 'What do you need to reach your goal? (optional)',
+    '4. كم تشعر أنك جاهز لسوق العمل؟': '4. How ready do you feel for the job market?',
+    'غير جاهز': 'Not ready',
+    'جاهز تماماً': 'Fully ready',
+    '5. اختبار قصير': '5. Short test',
+    'ستة أسئلة عن مهارات العمل الأساسية. اختر الإجابة الأنسب.': 'Six questions on basic work skills. Pick the best answer.',
+    'حفظ وإظهار النتيجة': 'Save and show my result',
+    'تم حفظ الاستبيان': 'Form saved',
+    '— اختر —': '— choose —',
+    'اختر مهارة واحدة على الأقل أو اكتب مهاراتك': 'Pick at least one skill or write your skills',
+    'مهارة غير موجودة في القائمة': 'Skill not in the list',
+    'اختر مدة الخبرة': 'Choose how long you have worked',
+    'اكتب الوظيفة أو العمل الذي تطمح إليه': 'Write the job or work you are aiming for',
+    'اختر نوع العمل': 'Choose the type of work',
+    'اختر تقييماً من 1 إلى 5': 'Choose a rating from 1 to 5',
+    'أجب عن جميع أسئلة الاختبار': 'Answer all the test questions',
+    'النص يحتوي على رموز غير مسموحة': 'The text contains characters that are not allowed',
+    'جاهز لسوق العمل': 'Ready for the job market',
+    'قريب من الجاهزية': 'Nearly ready',
+    'يحتاج إلى تأهيل': 'Needs training',
+    'استخدام الحاسوب (Word / Excel)': 'Computer use (Word / Excel)',
+    'تصميم الجرافيك': 'Graphic design',
+    'التسويق الرقمي ومواقع التواصل': 'Digital marketing & social media',
+    'تحليل البيانات': 'Data analysis',
+    'كتابة المحتوى': 'Content writing',
+    'خدمة العملاء والمبيعات': 'Customer service & sales',
+    'التواصل والعرض': 'Communication & presenting',
+    'العمل ضمن فريق': 'Teamwork',
+    'إدارة الوقت': 'Time management',
+    'لا توجد خبرة': 'No experience',
+    'أقل من سنة': 'Less than a year',
+    '1–2 سنة': '1–2 years',
+    '3–5 سنوات': '3–5 years',
+    'أكثر من 5 سنوات': 'More than 5 years',
+    'دوام كامل': 'Full-time',
+    'دوام جزئي': 'Part-time',
+    'عمل حر': 'Freelance',
+    'مشروع خاص': 'Own business',
+    'تدريب': 'Internship',
+    'وصلك بريد إلكتروني من مدير العمل يطلب معلومة. ما أفضل تصرّف؟': 'Your manager emails you asking for some information. What is the best thing to do?',
+    'أردّ خلال يوم العمل بأسلوب رسمي وواضح': 'Reply within the working day, clearly and politely',
+    'أردّ بعد أسبوع عندما أتفرّغ': 'Reply in a week when I have time',
+    'أردّ بلغة عامية ورموز تعبيرية': 'Reply in slang with emojis',
+    'لا أردّ وأنتظر أن يسألني مرة أخرى': 'Don’t reply and wait to be asked again',
+    'في برنامج Excel، أي دالة تجمع قيم مجموعة من الخلايا؟': 'In Excel, which function adds up a range of cells?',
+    'لديك مهمتان بالموعد النهائي نفسه ولن تستطيع إنهاءهما معاً. ماذا تفعل؟': 'You have two tasks with the same deadline and can’t finish both. What do you do?',
+    'أنجز الأسهل وأترك الأخرى دون إخبار أحد': 'Do the easier one and drop the other without telling anyone',
+    'أسلّم المهمتين ناقصتين': 'Hand in both unfinished',
+    'أخبر المسؤول مبكراً ونتفق على الأولوية': 'Tell my manager early and agree on the priority',
+    'أطلب من زميل إنجازهما بدلاً عني': 'Ask a colleague to do them for me',
+    'ما الهدف الأساسي من السيرة الذاتية (CV)؟': 'What is the main purpose of a CV?',
+    'عرض مهاراتك وخبراتك باختصار لصاحب العمل': 'To show an employer your skills and experience briefly',
+    'سرد قصة حياتك بالتفصيل': 'To tell your life story in detail',
+    'ذكر كل الدورات مهما كانت قديمة أو غير مرتبطة': 'To list every course, however old or unrelated',
+    'لا فائدة منها في العراق': 'It is useless in Iraq',
+    'وصلتك رسالة فيها رابط تطلب كلمة مرور حسابك المصرفي. ماذا تفعل؟': 'You get a message with a link asking for your bank password. What do you do?',
+    'أفتح الرابط وأدخل كلمة المرور بسرعة': 'Open the link and enter the password quickly',
+    'أرسل كلمة المرور في رد على الرسالة': 'Send the password in a reply',
+    'أشاركها مع أصدقائي ليتحقّقوا منها': 'Share it with friends so they can check',
+    'لا أفتح الرابط ولا أشارك كلمة المرور، وأتواصل مع المصرف': 'Don’t open the link or share the password, and contact the bank',
+    'في مقابلة عمل سُئلت عن نقطة ضعفك. ما أفضل إجابة؟': 'In a job interview you are asked about your weakness. What is the best answer?',
+    'ليست لديّ نقاط ضعف': 'I have no weaknesses',
+    'أذكر نقطة حقيقية وما أفعله لتحسينها': 'Name a real one and what I am doing to improve it',
+    'أذكر عيوب مديري السابق': 'Talk about my previous manager’s faults',
+    'أرفض الإجابة': 'Refuse to answer',
+
+    // dashboard additions
+    'الصفحات': 'Pages',
+    'أكملوا استبيان المهارات': 'Filled in skills form',
+    'متوسط الجاهزية': 'Average readiness',
+    'مستوى الجاهزية': 'Readiness level',
+    'أكثر المهارات انتشاراً': 'Most common skills',
+    'صفحة جديدة': 'New page',
+    'العنوان': 'Title',
+    'الرابط': 'Link',
+    'المحتوى': 'Content',
+    'حروف إنجليزية صغيرة وأرقام وشرطة. ستظهر الصفحة على /p/الرابط': 'Lowercase English letters, numbers and hyphens. The page will be at /p/link',
+    'سطر فارغ = فقرة جديدة · ## في بداية السطر = عنوان · - في بداية السطر = نقطة في قائمة · الروابط التي تبدأ بـ https:// تصبح قابلة للنقر': 'Blank line = new paragraph · ## at line start = heading · - at line start = list item · links starting with https:// become clickable',
+    'إظهار رابط الصفحة في أسفل الموقع': 'Show a link to this page in the site footer',
+    'حفظ الصفحة': 'Save page',
+    'آخر تعديل': 'Last updated',
+    'حذف': 'Delete',
+    'لا توجد صفحات بعد': 'No pages yet',
+    'تم حفظ الصفحة': 'Page saved',
+    'العنوان مطلوب (حتى 120 حرفاً)': 'Title is required (up to 120 characters)',
+    'الرابط: حروف إنجليزية صغيرة وأرقام وشرطة (-) فقط، مثل contact-us': 'Link: lowercase English letters, numbers and hyphens (-) only, e.g. contact-us',
+    'المحتوى مطلوب (حتى 20,000 حرف)': 'Content is required (up to 20,000 characters)',
+    'هذا الرابط مستخدم لصفحة أخرى': 'This link is already used by another page',
+    'الصفحة غير موجودة': 'Page not found',
+    'لم نجد هذه الصفحة. ربما حُذفت أو تغيّر رابطها.': 'We couldn’t find this page. It may have been deleted or its link changed.',
+    'حذف المستخدم وبياناته نهائياً': 'Delete this user and their data for good',
+    'لا يمكنك حذف حسابك من هنا': 'You can’t delete your own account here',
+    'لم يملأ استبيان المهارات بعد': 'Has not filled in the skills form yet',
+    'الجاهزية': 'Readiness',
+    'نتيجة الاختبار': 'Test score',
+    'المهارات': 'Skills',
+    'الخبرة': 'Experience',
+    'الهدف المهني': 'Career goal',
+    'ما يحتاجه': 'What they need',
+    'التقييم الذاتي': 'Self-rating',
+    'استبيان المهارات': 'Skills form',
+    'تنزيل بياناته': 'Downloaded their data',
+    'حذف حسابه': 'Deleted their account',
+    'حذف مستخدم': 'User deleted',
+    'إنشاء صفحة': 'Page created',
+    'تعديل صفحة': 'Page edited',
+    'حذف صفحة': 'Page deleted'
   };
 
   // Text built from pieces in scripts: [pattern, replacement function]
@@ -281,7 +467,13 @@
     [/^(\d+) نتيجة · صفحة (\d+) من (\d+)$/, function (m) { return m[1] + ' results · page ' + m[2] + ' of ' + m[3]; }],
     [/^صفحة (\d+)$/, function (m) { return 'Page ' + m[1]; }],
     [/^تعديل: (.+)$/, function (m) { return 'Edit: ' + m[1]; }],
-    [/^عرض: (.+)$/, function (m) { return 'View: ' + m[1]; }]
+    [/^عرض: (.+)$/, function (m) { return 'View: ' + m[1]; }],
+    [/^آخر تحديث للاستبيان: (.+)$/, function (m) { return 'Form last updated: ' + m[1]; }],
+    [/^نتيجة الاختبار: (\d+) من (\d+)$/, function (m) { return 'Test score: ' + m[1] + ' of ' + m[2]; }],
+    [/^(\d+)\. (.+)$/, function (m) { var t = tr(m[2]); return t === m[2] ? undefined : m[1] + '. ' + t; }],
+    [/^(\d+) من (\d+)$/, function (m) { return m[1] + ' of ' + m[2]; }],
+    [/^(\d+)% · (.+)$/, function (m) { return m[1] + '% · ' + tr(m[2]); }],
+    [/^النص طويل جداً \(الحد (\d+) حرفاً\)$/, function (m) { return 'Text too long (max ' + m[1] + ' characters)'; }]
   ];
 
   function translate(text) {
@@ -353,7 +545,39 @@
     bar.insertBefore(b, bar.firstChild);
   }
 
+  // Night mode: applied before the page paints, remembered in localStorage.
+  var THEME_KEY = 'mb_theme';
+  var dark = false;
+  try { dark = localStorage.getItem(THEME_KEY) === 'dark'; } catch (e) {}
+  if (dark) root.classList.add('theme-dark');
+
+  var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  function addThemeToggle() {
+    var bar = document.querySelector('.header-actions');
+    if (!bar) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'theme-toggle';
+    function paint() {
+      var on = root.classList.contains('theme-dark');
+      b.innerHTML = on ? SUN : MOON;
+      var label = on ? 'الوضع النهاري' : 'الوضع الليلي';
+      b.setAttribute('aria-label', lang === 'en' ? (on ? 'Day mode' : 'Night mode') : label);
+      b.title = b.getAttribute('aria-label');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    b.addEventListener('click', function () {
+      var on = root.classList.toggle('theme-dark');
+      try { localStorage.setItem(THEME_KEY, on ? 'dark' : 'light'); } catch (e) {}
+      paint();
+    });
+    paint();
+    bar.insertBefore(b, bar.firstChild);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    addThemeToggle();
     addToggle();                         // added before translating, so its label stays as written
     if (lang === 'en') translatePage();
     root.classList.remove('i18n-pending');

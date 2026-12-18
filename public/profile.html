@@ -110,6 +110,38 @@
             <button class="btn btn--light form-submit" type="submit">تغيير كلمة المرور</button>
           </form>
         </div>
+
+        <div class="profile-grid profile-grid--more">
+          <div class="form-card" id="skillsCard">
+            <h2>استبيان المهارات والجاهزية</h2>
+            <p id="skillsStatus">أخبرنا عن مهاراتك وخبرتك وأهدافك المهنية، وأجب عن اختبار قصير (6 أسئلة) لنعرف مدى جاهزيتك لسوق العمل.</p>
+            <div class="readiness" id="readiness" hidden>
+              <b id="readinessScore"></b>
+              <span id="readinessLevel"></span>
+              <small id="readinessTest"></small>
+            </div>
+            <a class="btn btn--dark form-submit" href="skills.html" id="skillsBtn">ابدأ الاستبيان</a>
+          </div>
+
+          <form class="form-card" id="deleteForm" novalidate>
+            <h2>بياناتك وخصوصيتك</h2>
+            <p>يمكنك تنزيل نسخة كاملة من كل ما نحفظه عنك.</p>
+            <a class="btn btn--light form-submit" href="/api/me/export" download>تنزيل بياناتي</a>
+            <h2 class="danger-title">حذف حسابي</h2>
+            <p>سيُحذف حسابك وكل بياناتك نهائياً ولا يمكن استرجاعها.</p>
+            <p class="form-alert" id="deleteAlert" role="alert"></p>
+            <div class="form-row">
+              <label for="deletePassword">اكتب كلمة المرور للتأكيد</label>
+              <input id="deletePassword" name="deletePassword" type="password" dir="ltr" autocomplete="current-password" required>
+              <p class="form-error" id="deletePasswordError" role="alert"></p>
+            </div>
+            <label class="form-check" for="deleteConfirm">
+              <input id="deleteConfirm" name="deleteConfirm" type="checkbox">
+              <span>أفهم أن الحذف نهائي</span>
+            </label>
+            <button class="btn btn--danger form-submit" type="submit">حذف حسابي نهائياً</button>
+          </form>
+        </div>
       </div>
     </section>
   </main>
@@ -117,7 +149,7 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <div class="brand">مرتكز بابل</div>
-      <small>منصة للتأهيل المهني لطلبة وشباب بابل، العراق · <a href="privacy.html">سياسة الخصوصية</a></small>
+      <small>منصة للتأهيل المهني لطلبة وشباب بابل، العراق · <a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a></small>
     </div>
   </footer>
 

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>استبيان المهارات — مرتكز بابل</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/register.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/i18n.js"></script>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-up-left" viewBox="0 0 24 24"><path d="M17 7L7 17M7 8v9h9"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="index.html" class="brand">مرتكز بابل</a>
+
+      <nav class="site-nav" aria-label="القائمة الرئيسية">
+        <ul class="nav-pill">
+          <li><a href="index.html#fields">المجالات</a></li>
+          <li><a href="index.html#about">الفكرة</a></li>
+          <li><a href="index.html#features">ما يميّزنا</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="profile.html" class="header-login">حسابي</a>
+        <button type="button" class="header-cta header-cta--btn" id="logoutBtn">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page">
+      <div class="container">
+        <div class="page__head skills-form">
+          <div>
+            <h1>استبيان المهارات والجاهزية<span>مهاراتك، خبرتك، أهدافك، واختبار قصير</span></h1>
+            <p>يستغرق نحو 5 دقائق. يمكنك تعديله لاحقاً من صفحة حسابك.</p>
+          </div>
+        </div>
+
+        <form class="form-card skills-form" id="skillsForm" novalidate>
+          <p class="form-alert" id="skillsAlert" role="alert"></p>
+
+          <fieldset>
+            <legend>1. مهاراتك</legend>
+            <p class="form-hint">اختر كل ما تجيده.</p>
+            <div class="chips" id="skillChips"></div>
+            <div class="form-row" style="margin-top:12px">
+              <label for="otherSkills">مهارات أخرى (اختياري)</label>
+              <input id="otherSkills" name="otherSkills" type="text" maxlength="300">
+            </div>
+            <p class="form-error" id="skillsError" role="alert"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>2. خبرتك</legend>
+            <div class="form-row">
+              <label for="experienceYears">مدة خبرتك في العمل</label>
+              <select id="experienceYears" name="experienceYears"></select>
+              <p class="form-error" id="experienceYearsError" role="alert"></p>
+            </div>
+            <div class="form-row">
+              <label for="experience">صف خبرتك أو تدريبك باختصار (اختياري)</label>
+              <textarea id="experience" name="experience" maxlength="1000"></textarea>
+              <p class="form-error" id="experienceError" role="alert"></p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>3. أهدافك المهنية</legend>
+            <div class="form-row">
+              <label for="goalJob">الوظيفة أو العمل الذي تطمح إليه</label>
+              <input id="goalJob" name="goalJob" type="text" maxlength="120" required>
+              <p class="form-error" id="goalJobError" role="alert"></p>
+            </div>
+            <div class="form-row form-row--split">
+              <div>
+                <label for="goalField">المجال</label>
+                <select id="goalField" name="goalField"></select>
+                <p class="form-error" id="goalFieldError" role="alert"></p>
+              </div>
+              <div>
+                <label for="workType">نوع العمل المفضّل</label>
+                <select id="workType" name="workType"></select>
+                <p class="form-error" id="workTypeError" role="alert"></p>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="goalText">ما الذي تحتاجه لتحقيق هدفك؟ (اختياري)</label>
+              <textarea id="goalText" name="goalText" maxlength="1000"></textarea>
+              <p class="form-error" id="goalTextError" role="alert"></p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>4. كم تشعر أنك جاهز لسوق العمل؟</legend>
+            <div class="rating" id="rating"></div>
+            <div class="rating-ends"><span>غير جاهز</span><span>جاهز تماماً</span></div>
+            <p class="form-error" id="selfRatingError" role="alert"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>5. اختبار قصير</legend>
+            <p class="form-hint">ستة أسئلة عن مهارات العمل الأساسية. اختر الإجابة الأنسب.</p>
+            <div id="questions"></div>
+            <p class="form-error" id="testError" role="alert"></p>
+          </fieldset>
+
+          <button class="btn btn--dark form-submit" type="submit">حفظ وإظهار النتيجة</button>
+
+          <div class="readiness" id="result" hidden>
+            <b id="resultScore"></b>
+            <span id="resultLevel"></span>
+            <small id="resultTest"></small>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="brand">مرتكز بابل</div>
+      <small>منصة للتأهيل المهني لطلبة وشباب بابل، العراق · <a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a></small>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/skills.js"></script>
+</body>
+</html>

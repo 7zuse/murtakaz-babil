@@ -59,6 +59,20 @@ window.MB = (function () {
     location.href = '/index.html';
   }
 
+  // Footer: links to the pages admins create in the dashboard (/p/<slug>).
+  document.addEventListener('DOMContentLoaded', async function () {
+    const small = document.querySelector('.site-footer small');
+    if (!small) return;
+    const res = await call('GET', '/api/pages');
+    (res.pages || []).forEach(function (p) {
+      const a = document.createElement('a');
+      a.href = '/p/' + encodeURIComponent(p.slug);
+      a.textContent = p.title;
+      small.appendChild(document.createTextNode(' · '));
+      small.appendChild(a);
+    });
+  });
+
   // Header: "دخول" becomes "حسابي" / "لوحة التحكم" when signed in.
   document.addEventListener('DOMContentLoaded', async function () {
     const link = document.querySelector('.header-login');

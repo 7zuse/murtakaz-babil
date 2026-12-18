@@ -48,12 +48,15 @@
           <div>
             <h1>لوحة التحكم<span id="whoami">مرتكز بابل</span></h1>
           </div>
-          <a class="btn btn--dark btn--sm" id="exportBtn" href="/api/admin/export">تصدير البيانات (CSV)</a>
+          <div class="toolbar-actions">
+            <a class="btn btn--dark btn--sm" id="exportBtn" href="/api/admin/export">تصدير البيانات (CSV)</a>
+          </div>
         </div>
 
         <div class="tabs" role="tablist">
           <button type="button" role="tab" aria-selected="true" data-tab="stats">المؤشرات</button>
           <button type="button" role="tab" aria-selected="false" data-tab="users">المسجّلون</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="pages" class="admin-only">الصفحات</button>
           <button type="button" role="tab" aria-selected="false" data-tab="audit" id="auditTab">سجل التدقيق</button>
         </div>
 
@@ -64,6 +67,8 @@
             <div class="chart"><h3>حسب المجال</h3><div class="bars" id="chartField"></div></div>
             <div class="chart"><h3>حسب الحالة</h3><div class="bars" id="chartStatus"></div></div>
             <div class="chart"><h3>حسب العمر</h3><div class="bars" id="chartAge"></div></div>
+            <div class="chart"><h3>مستوى الجاهزية</h3><div class="bars" id="chartReadiness"></div></div>
+            <div class="chart chart--wide"><h3>أكثر المهارات انتشاراً</h3><div class="bars" id="chartSkills"></div></div>
           </div>
         </div>
 
@@ -98,6 +103,46 @@
               <button type="button" class="btn btn--light btn--sm" id="prev">السابق</button>
               <button type="button" class="btn btn--light btn--sm" id="next">التالي</button>
             </span>
+          </div>
+        </div>
+
+        <div data-panel="pages" hidden>
+          <div class="pages-layout">
+            <form class="form-card page-form" id="pageForm" novalidate>
+              <h2 id="pageFormTitle">صفحة جديدة</h2>
+              <p class="form-alert" id="pageAlert" role="alert"></p>
+              <div class="form-row">
+                <label for="p_title">العنوان</label>
+                <input id="p_title" name="title" type="text" maxlength="120" required>
+                <p class="form-error" id="titleError"></p>
+              </div>
+              <div class="form-row">
+                <label for="p_slug">الرابط</label>
+                <input id="p_slug" name="slug" type="text" dir="ltr" maxlength="60" placeholder="contact-us" required>
+                <p class="form-hint" id="slugHint">حروف إنجليزية صغيرة وأرقام وشرطة. ستظهر الصفحة على /p/الرابط</p>
+                <p class="form-error" id="slugError"></p>
+              </div>
+              <div class="form-row">
+                <label for="p_body">المحتوى</label>
+                <textarea id="p_body" name="body" maxlength="20000" required></textarea>
+                <p class="form-hint">سطر فارغ = فقرة جديدة · ## في بداية السطر = عنوان · - في بداية السطر = نقطة في قائمة · الروابط التي تبدأ بـ https:// تصبح قابلة للنقر</p>
+                <p class="form-error" id="bodyError"></p>
+              </div>
+              <label class="form-check" for="p_footer">
+                <input id="p_footer" name="showInFooter" type="checkbox" checked>
+                <span>إظهار رابط الصفحة في أسفل الموقع</span>
+              </label>
+              <div class="modal__actions">
+                <button class="btn btn--dark" type="submit">حفظ الصفحة</button>
+                <button class="btn btn--light" type="button" id="pageNew">صفحة جديدة</button>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr><th>العنوان</th><th>الرابط</th><th>آخر تعديل</th><th></th></tr></thead>
+                <tbody id="pageRows"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -177,6 +222,10 @@
           <button class="btn btn--dark admin-only" type="submit" value="save" id="saveBtn">حفظ</button>
           <button class="btn btn--light" type="button" id="cancelBtn">إغلاق</button>
         </div>
+        <div class="assessment-box" id="assessmentBox"></div>
+        <div class="modal__actions admin-only">
+          <button class="btn btn--danger" type="button" id="deleteUserBtn">حذف المستخدم وبياناته نهائياً</button>
+        </div>
         <ul class="history" id="history"></ul>
       </form>
     </dialog>
@@ -185,7 +234,7 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <div class="brand">مرتكز بابل</div>
-      <small>منصة للتأهيل المهني لطلبة وشباب بابل، العراق · <a href="privacy.html">سياسة الخصوصية</a></small>
+      <small>منصة للتأهيل المهني لطلبة وشباب بابل، العراق · <a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a></small>
     </div>
   </footer>
 
