@@ -22,6 +22,6 @@ export async function onRequestPost(context) {
     .bind(await hashPassword(body.newPassword, env), nowIso(), me.id).run();
   await destroyAllSessions(env, me.id);             // sign out every other device
   await audit(env, request, me, 'user.password_change', me.id);
-  const cookie = await createSession(env, request, me.id);
+  const cookie = await createSession(env, request, me.id, me.role);
   return json({ ok: true }, 200, { 'set-cookie': cookie });
 }

@@ -34,7 +34,10 @@
     'admin.user_update': 'تعديل من الإدارة', 'admin.user_update_role': 'تغيير الدور', 'admin.password_reset': 'إعادة تعيين كلمة المرور',
     'admin.setup': 'إنشاء المدير', 'export.csv': 'تصدير CSV', 'login.fail': 'دخول فاشل', 'login.staff': 'دخول موظف',
     'user.assessment': 'استبيان المهارات', 'user.data_export': 'تنزيل بياناته', 'user.self_delete': 'حذف حسابه',
-    'admin.user_delete': 'حذف مستخدم', 'page.create': 'إنشاء صفحة', 'page.update': 'تعديل صفحة', 'page.delete': 'حذف صفحة'
+    'admin.user_delete': 'حذف مستخدم', 'page.create': 'إنشاء صفحة', 'page.update': 'تعديل صفحة', 'page.delete': 'حذف صفحة',
+    'login.locked': 'إيقاف دخول مؤقت', 'login.2fa_fail': 'رمز تحقق خاطئ', 'logout.staff': 'خروج موظف',
+    'admin.user_view': 'عرض بيانات مستخدم', 'admin.2fa_reset': 'إعادة ضبط التحقق بخطوتين',
+    '2fa.enable': 'تفعيل التحقق بخطوتين', '2fa.disable': 'إيقاف التحقق بخطوتين', 'export.token_fail': 'رمز تصدير خاطئ'
   };
 
   // ---------- tabs ----------
@@ -48,6 +51,7 @@
     if (name === 'audit') loadAudit();
     if (name === 'stats') loadStats();
     if (name === 'pages') loadPages();
+    if (name === 'security') loadSecurity();
   }
 
   // ---------- metrics ----------
@@ -192,6 +196,7 @@
     const readOnly = me.role !== 'admin';
     editForm.querySelectorAll('input, select').forEach(function (i) { i.disabled = readOnly; });
 
+    $('reset2faBox').hidden = !(me.role === 'admin' && u.twoFactor);
     showAssessment(res.assessment);
 
     const h = $('history');
@@ -230,6 +235,16 @@
     if (!res.ok) { MB.alertBox($('editAlert'), res.error); return; }
     dialog.close();
     loadUsers();
+  });
+
+  $('reset2faBtn').addEventListener('click', async function () {
+    if (!editing || me.role !== 'admin') return;
+    if (!confirm('إيقاف التحقق بخطوتين لـ ' + editing.fullName + '؟ سيُطلب منه إعداده من جديد.')) return;
+    const res = await MB.call('PUT', '/api/admin/users/' + editing.id, { reset2fa: true });
+    if (!res.ok) { MB.alertBox($('editAlert'), res.error); return; }
+    editing = res.user;
+    $('reset2faBox').hidden = true;
+    MB.alertBox($('editAlert'), 'تم إيقاف التحقق بخطوتين لهذا الحساب', true);
   });
 
   editForm.addEventListener('submit', async function (e) {
@@ -339,6 +354,52 @@
   $('auditPrev').addEventListener('click', function () { auditPage--; loadAudit(); });
   $('auditNext').addEventListener('click', function () { auditPage++; loadAudit(); });
 
+  // ---------- security: two-step verification ----------
+  const tfaSetup = $('tfaSetupForm');
+  const tfaDisable = $('tfaDisableForm');
+
+  async function loadSecurity() {
+    MB.showErrors(tfaSetup, {}); MB.showErrors(tfaDisable, {});
+    const res = await MB.call('GET', '/api/me/2fa');
+    if (!res.ok) { MB.alertBox($('tfaAlert'), res.error); return; }
+    showTfa(res.enabled);
+  }
+  function showTfa(enabled) {
+    me.twoFactor = enabled;
+    $('tfaStatus').textContent = enabled ? 'الحالة: مفعّل ✓' : 'الحالة: غير مفعّل';
+    $('tfaStartBox').hidden = enabled;
+    tfaSetup.hidden = true;
+    tfaDisable.hidden = !enabled;
+  }
+  $('tfaStart').addEventListener('click', async function () {
+    MB.alertBox($('tfaAlert'), '');
+    const res = await MB.call('POST', '/api/me/2fa', { action: 'setup' });
+    if (!res.ok) { MB.alertBox($('tfaAlert'), res.error); return; }
+    $('tfaSecret').textContent = res.secret.replace(/(.{4})/g, '$1 ').trim();
+    $('tfaUri').href = res.uri;
+    $('tfaStartBox').hidden = true;
+    tfaSetup.hidden = false;
+    tfaSetup.code.value = '';
+    tfaSetup.code.focus();
+  });
+  tfaSetup.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const res = await MB.call('POST', '/api/me/2fa', { action: 'enable', code: MB.toLatinDigits(tfaSetup.code.value.trim()) });
+    if (!res.ok) { MB.showErrors(tfaSetup, res.fields); MB.alertBox($('tfaAlert'), res.error); return; }
+    MB.alertBox($('tfaAlert'), 'تم التفعيل. سيُطلب الرمز عند كل دخول.', true);
+    showTfa(true);
+  });
+  tfaDisable.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const res = await MB.call('POST', '/api/me/2fa', {
+      action: 'disable', password: tfaDisable.password.value, code: MB.toLatinDigits(tfaDisable.code.value.trim())
+    });
+    if (!res.ok) { MB.showErrors(tfaDisable, res.fields); MB.alertBox($('tfaAlert'), res.error); return; }
+    tfaDisable.reset();
+    MB.alertBox($('tfaAlert'), 'تم إيقاف التحقق بخطوتين', true);
+    showTfa(false);
+  });
+
   // ---------- start ----------
   Promise.all([MB.call('GET', '/api/me'), MB.call('GET', '/api/config')]).then(function (r) {
     me = r[0].user; cfg = r[1];
@@ -349,6 +410,11 @@
     if (me.role !== 'admin') {
       $('auditTab').hidden = true;
       document.querySelectorAll('.admin-only').forEach(function (n) { n.hidden = true; });
+    }
+    if (cfg.staff2faRequired && !me.twoFactor) {
+      showTab('security');
+      MB.alertBox($('tfaAlert'), 'يجب تفعيل التحقق بخطوتين قبل فتح لوحة التحكم.');
+      return;
     }
     loadStats();
   });

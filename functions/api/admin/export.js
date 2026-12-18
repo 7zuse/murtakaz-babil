@@ -5,6 +5,8 @@ import { requireRole } from '../../../lib/auth.js';
 import { safeEqual } from '../../../lib/crypto.js';
 import { userFilters } from '../../../lib/filters.js';
 import { audit } from '../../../lib/audit.js';
+import { enforce } from '../../../lib/ratelimit.js';
+import { clientIp } from '../../../lib/http.js';
 
 const COLUMNS = [
   ['id', 'id'], ['full_name', 'full_name'], ['phone', 'phone'], ['email', 'email'],
@@ -30,6 +32,11 @@ export async function onRequestGet(context) {
   const auth = request.headers.get('authorization') || '';
   const viaToken = auth.startsWith('Bearer ') && env.EXPORT_TOKEN && env.EXPORT_TOKEN.length >= 32
     && safeEqual(auth.slice(7).trim(), env.EXPORT_TOKEN);
+  if (auth.startsWith('Bearer ') && !viaToken) {
+    // a wrong Power BI token: slow down guessing and leave a trace
+    await enforce(env, `export:badtoken:${clientIp(request)}`, 10, 3600);
+    await audit(env, request, null, 'export.token_fail', null);
+  }
   if (!viaToken) actor = requireRole(context, 'admin', 'viewer');
 
   const { sql, args } = userFilters(new URL(request.url));

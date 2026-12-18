@@ -4,6 +4,8 @@ import * as middleware from '../functions/_middleware.js';
 import * as config from '../functions/api/config.js';
 import * as register from '../functions/api/register.js';
 import * as login from '../functions/api/login.js';
+import * as login2fa from '../functions/api/login-2fa.js';
+import * as me2fa from '../functions/api/me/2fa.js';
 import * as logout from '../functions/api/logout.js';
 import * as setup from '../functions/api/setup.js';
 import * as me from '../functions/api/me/index.js';
@@ -21,15 +23,18 @@ import * as adminPages from '../functions/api/admin/pages/index.js';
 import * as adminPage from '../functions/api/admin/pages/[id].js';
 import * as pageView from '../functions/p/[slug].js';
 import { error } from '../lib/http.js';
+import { cleanup } from '../lib/cleanup.js';
 
 const ROUTES = [
   ['/api/config', config],
   ['/api/register', register],
   ['/api/login', login],
+  ['/api/login-2fa', login2fa],
   ['/api/logout', logout],
   ['/api/setup', setup],
   ['/api/me', me],
   ['/api/me/password', mePassword],
+  ['/api/me/2fa', me2fa],
   ['/api/admin/users', adminUsers],
   [/^\/api\/admin\/users\/([^/]+)$/, adminUser, ['id']],
   ['/api/admin/stats', adminStats],
@@ -84,5 +89,10 @@ export default {
     };
 
     return middleware.onRequest({ request, env, params: {}, data, next, waitUntil: ctx.waitUntil.bind(ctx) });
+  },
+
+  // Daily cron (wrangler.jsonc → triggers): delete expired sessions, login tickets and old rate-limit rows.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(cleanup(env));
   },
 };

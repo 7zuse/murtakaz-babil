@@ -6,7 +6,7 @@ import { audit, diff } from '../../../lib/audit.js';
 export async function onRequestGet(context) {
   const me = requireUser(context);
   const row = await context.env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`).bind(me.id).first();
-  return json({ ok: true, user: publicUser(row) });
+  return json({ ok: true, user: { ...publicUser(row), twoFactor: !!me.totp_enabled } });
 }
 
 export async function onRequestPut(context) {

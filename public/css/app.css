@@ -236,3 +236,8 @@ html.theme-dark .badge--admin { background: #4a3d1c; color: var(--gold-light); }
 html.theme-dark .badge--viewer { background: #12332f; color: #7fd3c8; }
 html.theme-dark .danger-title { color: #f0a585 !important; }
 html.theme-dark img { filter: brightness(.92); }
+
+/* security tab: two-step verification */
+.tfa-steps { margin: 0 0 .5rem; padding-inline-start: 1.2rem; line-height: 1.9; }
+.tfa-secret code { display: inline-block; font-size: 1.15rem; letter-spacing: .08em; padding: .5rem .8rem; border-radius: 10px; background: rgba(127,127,127,.12); user-select: all; }
+.modal__actions[hidden] { display: none; }

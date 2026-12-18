@@ -39,12 +39,15 @@ Arabic (RTL) is the default. The **English** button in the header switches to En
 
 ### Security in place
 - Passwords hashed with PBKDF2-SHA256 (100,000 iterations, random salt).
-- Sessions: random 256-bit token in an `HttpOnly; Secure; SameSite=Lax` `__Host-` cookie; only its SHA-256 is stored. 7-day expiry. Changing a password or role signs out the user's other sessions.
+- Sessions: random 256-bit token in an `HttpOnly; Secure; SameSite=Lax` `__Host-` cookie; only its SHA-256 is stored. 7-day expiry for users, **12 hours for admins and viewers**. Changing a password or role, or turning on two-step verification, signs out the account's other sessions.
+- **Two-step verification (staff):** dashboard → **الأمان** tab → turn on, type the key into Google/Microsoft Authenticator, confirm with a code. After that every login asks for the 6-digit code (a code can't be reused; 5 wrong codes cancel the login). An admin can reset it for a staff member who lost their phone (edit user → reset). Set `STAFF_2FA_REQUIRED=1` to block all admin data until each staff account has it on.
+- Weak passwords: common ones like `password1`, `abc12345`, `qwerty123` are refused.
 - CSRF: every POST/PUT to `/api/` must come from the site's own origin.
 - Rate limits (stored in D1): registration 15 tries per 5 min per IP, first-admin setup 10 per 5 min, login 30 per 5 min per IP, and an account is locked for 5 min after 8 wrong passwords. To clear all limits at once, run `DELETE FROM rate_limits;` in the D1 console. (Limits are generous per IP because Iraqi mobile carriers put many users behind one IP.)
 - Validation on the server for every field (Iraqi phone `07XXXXXXXXX` / `+9647…`, Arabic digits accepted, email, age, fixed lists for status and field). Duplicates blocked: one account per email and per phone.
 - Headers: strict Content-Security-Policy, HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy.
-- Audit log: registrations, self-edits, every admin edit (old → new values), role changes, password resets, staff logins, failed logins, CSV exports.
+- Audit log: registrations, self-edits, every admin edit (old → new values), role changes, password resets, staff logins and logouts, failed logins (also for unknown emails), account lockouts, wrong 2FA codes, 2FA on/off/reset, **every time staff open a user's record**, CSV exports and wrong Power BI tokens (10 wrong tokens per hour per IP, then blocked).
+- Daily clean-up (cron at 03:17 UTC): expired sessions, login tickets and old rate-limit rows are deleted. The audit log is kept.
 - CSV export guards against spreadsheet formula injection.
 - No secrets in the repo: tokens live only in Cloudflare environment variables.
 
@@ -75,7 +78,8 @@ Cloudflare dashboard → **Storage & Databases → D1** → open your database �
 Paste the whole content of [`migrations/0001_init_console.sql`](migrations/0001_init_console.sql) (same schema, no comments: the console joins lines, so `--` comments would hide the SQL) and click Execute.
 
 Then do the same with [`migrations/0002_skills_pages_console.sql`](migrations/0002_skills_pages_console.sql) (skills form and admin pages).
-**Already running the site?** Only run `0002_skills_pages_console.sql`; it adds two new tables and changes nothing else.
+Then [`migrations/0003_security_console.sql`](migrations/0003_security_console.sql) (two-step verification).
+**Already running the site?** Only run the files you haven't run yet. `0003` adds three columns to `users` and one table; run it **once** (running it twice gives "duplicate column", which is harmless).
 
 (Or from a computer with Node.js: `npx wrangler d1 execute <your-db-name> --remote --file migrations/0001_init.sql`, then the same with `0002_skills_pages.sql`.)
 
@@ -103,6 +107,7 @@ Pages project → **Settings → Variables and Secrets** (Production):
 | `MIN_AGE` | Text | Minimum age to register, e.g. `16` or `18`. Default `16`. | Recommended |
 | `SETUP_TOKEN` | Secret | A long random string (16+ chars). Only used once, to create the first admin. | Yes, for step 4 |
 | `EXPORT_TOKEN` | Secret | A long random string (32+ chars). Lets Power BI pull the CSV automatically. | Optional |
+| `STAFF_2FA_REQUIRED` | Text | `1` = admins and viewers must turn on two-step verification before they can see any data. Set it after every staff member has turned it on. | Recommended |
 | `PBKDF2_ITERATIONS` | Text | Only if logins fail with Cloudflare error 1102 (CPU limit on the free plan): set `50000`. | No |
 
 Then **Deployments → … → Retry deployment** so the new bindings take effect.

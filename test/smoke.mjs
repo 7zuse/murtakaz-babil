@@ -30,7 +30,7 @@ const anon = client();
 
 const reg = {
   fullName: 'علي حسين كاظم', phone: '٠٧٧' + rnd.slice(0, 8), birthDate: '2001-05-04',
-  email: `ali${rnd}@example.com`, password: 'pass1234', status: 'طالب جامعي', field: 'اللغات', consent: true,
+  email: `ali${rnd}@example.com`, password: 'nahrain2024x', status: 'طالب جامعي', field: 'اللغات', consent: true,
 };
 
 let r = await anon.call('GET', '/api/config');

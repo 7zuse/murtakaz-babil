@@ -21,7 +21,9 @@
       "migrations_dir": "migrations"
     }
   ],
-  // MIN_AGE, SETUP_TOKEN, EXPORT_TOKEN are set in the dashboard (Settings → Variables and Secrets).
+  // MIN_AGE, SETUP_TOKEN, EXPORT_TOKEN, STAFF_2FA_REQUIRED are set in the dashboard (Settings → Variables and Secrets).
   "keep_vars": true,
+  // daily clean-up of expired sessions and rate-limit rows (src/worker.js → scheduled)
+  "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true }
 }

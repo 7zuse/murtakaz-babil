@@ -59,6 +59,11 @@
             <label for="password">كلمة المرور</label>
             <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required>
           </div>
+          <div class="form-row" id="codeRow" hidden>
+            <label for="code">رمز التحقق</label>
+            <input id="code" name="code" type="text" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+            <p class="form-hint">افتح تطبيق المصادقة على هاتفك واكتب الرمز المكوّن من 6 أرقام.</p>
+          </div>
           <button class="btn btn--dark form-submit" type="submit">دخول</button>
           <p class="auth__alt">ليس لديك حساب؟ <a href="register.html">سجّل الآن</a></p>
           <p class="auth__alt">نسيت كلمة المرور؟ تواصل مع فريق مرتكز بابل لإعادة تعيينها.</p>
