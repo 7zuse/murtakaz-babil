@@ -148,14 +148,6 @@ assert.equal(r.status, 200);
 r = await anon.call('GET', '/p/' + slug);
 assert.equal(r.status, 404);
 
-// backup
-r = await user.call('GET', '/api/admin/backup');
-assert.equal(r.status, 403);
-r = await admin.call('GET', '/api/admin/backup');
-assert.equal(r.status, 200);
-assert.ok(r.data.includes('INSERT OR REPLACE INTO users') && r.data.includes(reg.email));
-assert.ok(!r.data.includes('INTO sessions'), 'sessions are not in the backup');
-
 // download my data
 r = await user.call('GET', '/api/me/export');
 assert.equal(r.status, 200);
@@ -174,8 +166,8 @@ r = await user.call('GET', '/api/me');
 assert.equal(r.status, 401, 'signed out after delete');
 r = await admin.call('GET', '/api/admin/users/' + id);
 assert.equal(r.status, 404, 'user is gone');
-r = await admin.call('GET', '/api/admin/backup');
-assert.ok(!r.data.includes(reg.email), 'no personal data left (audit details scrubbed)');
+r = await admin.call('GET', '/api/admin/audit');
+assert.ok(!JSON.stringify(r.data.entries).includes(reg.email), 'no personal data left (audit details scrubbed)');
 
 // admin deletes a user
 const other = client();

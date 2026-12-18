@@ -30,6 +30,10 @@ No build step, no framework. Everything runs on Cloudflare's free tier.
 To give a customer team member access: they register normally on the site, then an admin opens
 them in the dashboard and changes their role to `viewer` or `admin`.
 
+### Night mode
+The moon button in the header switches to a dark theme (sun switches back). The choice is remembered in the browser.
+Colours live at the end of `public/css/app.css` under `html.theme-dark`.
+
 ### Languages
 Arabic (RTL) is the default. The **English** button in the header switches to English (LTR) and the choice is remembered in the browser. All translations live in `public/js/i18n.js` (Arabic text → English); add a line there when you add new Arabic text.
 
@@ -153,20 +157,6 @@ blank line = new paragraph, `## ` = heading, `- ` = bullet, `https://…` links 
   removes personal values from the audit log (the log keeps that an action happened, without the details).
 - **Admin delete** (dashboard → user → «حذف المستخدم وبياناته نهائياً»): the same, for requests that come by phone or in person.
   Staff accounts can't delete themselves; another admin does it.
-
-## Backups
-Three layers:
-1. **D1 Time Travel** (built in, nothing to set up): Cloudflare can restore the database to any minute of the last 30 days
-   (7 days on the free plan). Dashboard → D1 → database → **Time Travel**, or `npx wrangler d1 time-travel restore mortakaz --timestamp=…`.
-2. **Download from the dashboard**: admins click **نسخة احتياطية (SQL)** for a full `.sql` file (users, skills, pages, audit log).
-   It contains personal data and password hashes: store it somewhere private. Restore into an empty database after the schema:
-   `npx wrangler d1 execute mortakaz --remote --file murtakaz-backup-….sql` (or paste it in the D1 console).
-3. **Daily encrypted backup on GitHub** (`.github/workflows/d1-backup.yml`): every day at 03:30 Baghdad time, exported with wrangler,
-   encrypted with AES-256, kept 30 days as a workflow artifact. The repo is public, so the file is useless without the passphrase.
-   It stays switched off until you add three repo secrets (Settings → Secrets and variables → Actions):
-   `CLOUDFLARE_API_TOKEN` (Cloudflare → My Profile → API Tokens → Create → permission *Account · D1 · Edit*),
-   `CLOUDFLARE_ACCOUNT_ID`, and `BACKUP_PASSPHRASE` (a long random password; keep a copy, without it backups can't be opened).
-   Test it once from the Actions tab → **D1 backup** → *Run workflow*.
 
 ## Local development
 

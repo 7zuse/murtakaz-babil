@@ -19,7 +19,6 @@ import * as meDelete from '../functions/api/me/delete.js';
 import * as pages from '../functions/api/pages.js';
 import * as adminPages from '../functions/api/admin/pages/index.js';
 import * as adminPage from '../functions/api/admin/pages/[id].js';
-import * as adminBackup from '../functions/api/admin/backup.js';
 import * as pageView from '../functions/p/[slug].js';
 import { error } from '../lib/http.js';
 
@@ -42,7 +41,6 @@ const ROUTES = [
   ['/api/pages', pages],
   ['/api/admin/pages', adminPages],
   [/^\/api\/admin\/pages\/([^/]+)$/, adminPage, ['id']],
-  ['/api/admin/backup', adminBackup],
 ];
 
 // Admin-made pages: /p/<slug>

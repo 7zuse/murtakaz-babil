@@ -281,8 +281,6 @@
     'فريق مرتكز بابل المخوّل فقط، وكل عملية يجريها الفريق على بياناتك تُسجَّل في سجل تدقيق. تُعرض للشركاء والجهات الداعمة أرقام وإحصاءات مجمّعة لا تكشف هويتك. لا نبيع بياناتك ولا نشاركها لأغراض إعلانية.': 'Only the authorised Murtakaz Babil team, and every action the team takes on your data is recorded in an audit log. Partners and funders see only combined figures that do not identify you. We never sell your data or share it for advertising.',
     'أين تُحفظ؟': 'Where is it stored?',
     'تُحفظ البيانات على خدمات Cloudflare السحابية، وقد تكون الخوادم خارج العراق. الاتصال بالموقع مشفّر (HTTPS)، وكلمات المرور تُحفظ مشفّرة ولا يستطيع أحد قراءتها، بما في ذلك فريق الإدارة.': 'Data is stored on Cloudflare’s cloud services, and the servers may be outside Iraq. Connections to the site are encrypted (HTTPS), and passwords are stored hashed so nobody can read them, including the admin team.',
-    'النسخ الاحتياطية': 'Backups',
-    'نحتفظ بنسخ احتياطية مشفّرة لحماية البيانات من الضياع، وتُحذف تلقائياً بعد 30 يوماً. إذا حذفت حسابك، تختفي بياناتك من النسخ الاحتياطية خلال هذه المدة.': 'We keep encrypted backups to protect the data from loss, and they are deleted automatically after 30 days. If you delete your account, your data disappears from the backups within that time.',
     'كم نحتفظ بها؟': 'How long do we keep it?',
     'ما دام حسابك موجوداً. يمكنك حذفه في أي وقت.': 'As long as your account exists. You can delete it at any time.',
     'الاطلاع والتعديل:': 'View and edit:',
@@ -414,7 +412,6 @@
     'أرفض الإجابة': 'Refuse to answer',
 
     // dashboard additions
-    'نسخة احتياطية (SQL)': 'Backup (SQL)',
     'الصفحات': 'Pages',
     'أكملوا استبيان المهارات': 'Filled in skills form',
     'متوسط الجاهزية': 'Average readiness',
@@ -454,8 +451,7 @@
     'حذف مستخدم': 'User deleted',
     'إنشاء صفحة': 'Page created',
     'تعديل صفحة': 'Page edited',
-    'حذف صفحة': 'Page deleted',
-    'تنزيل نسخة احتياطية': 'Backup downloaded'
+    'حذف صفحة': 'Page deleted'
   };
 
   // Text built from pieces in scripts: [pattern, replacement function]
@@ -549,7 +545,39 @@
     bar.insertBefore(b, bar.firstChild);
   }
 
+  // Night mode: applied before the page paints, remembered in localStorage.
+  var THEME_KEY = 'mb_theme';
+  var dark = false;
+  try { dark = localStorage.getItem(THEME_KEY) === 'dark'; } catch (e) {}
+  if (dark) root.classList.add('theme-dark');
+
+  var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  function addThemeToggle() {
+    var bar = document.querySelector('.header-actions');
+    if (!bar) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'theme-toggle';
+    function paint() {
+      var on = root.classList.contains('theme-dark');
+      b.innerHTML = on ? SUN : MOON;
+      var label = on ? 'الوضع النهاري' : 'الوضع الليلي';
+      b.setAttribute('aria-label', lang === 'en' ? (on ? 'Day mode' : 'Night mode') : label);
+      b.title = b.getAttribute('aria-label');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    b.addEventListener('click', function () {
+      var on = root.classList.toggle('theme-dark');
+      try { localStorage.setItem(THEME_KEY, on ? 'dark' : 'light'); } catch (e) {}
+      paint();
+    });
+    paint();
+    bar.insertBefore(b, bar.firstChild);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    addThemeToggle();
     addToggle();                         // added before translating, so its label stays as written
     if (lang === 'en') translatePage();
     root.classList.remove('i18n-pending');

@@ -172,3 +172,67 @@ a.form-submit { display: inline-flex; justify-content: center; text-align: cente
 .kpis { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .pages-layout { display: grid; gap: 22px; }
 .pages-layout td .btn { margin-inline-end: 6px; }
+
+/* ---------- night mode (html.theme-dark, toggled from the header, remembered in the browser) ---------- */
+.theme-toggle {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0;
+  border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; background: transparent; color: #fff; cursor: pointer;
+}
+.theme-toggle:hover { background: rgba(255, 255, 255, .12); }
+.theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+html.theme-dark {
+  color-scheme: dark;
+  --blue: #8db8e8;            /* headings and links: light blue on dark */
+  --blue-dark: #07182b;
+  --teal: #4fb3c0;
+  --ink: #e4eaf3;
+  --muted: #9cabbf;
+  --tint: #1b2b42;
+  --band: #15233a;
+  --hero-bg: #0f1b2d;
+  --surface: #172539;
+  --line: rgba(141, 184, 232, .16);
+}
+html.theme-dark body { background: #0c1626; }
+/* places where the brand blue is a background keep a dark blue */
+html.theme-dark .site-header,
+html.theme-dark .soon { background: #0f365e; }
+html.theme-dark .btn--dark,
+html.theme-dark .tabs button[aria-selected="true"],
+html.theme-dark .chip input:checked + span { background: #2a5d93; border-color: #2a5d93; color: #fff; }
+html.theme-dark .btn--dark:hover { background: #336ba6; box-shadow: none; }
+html.theme-dark .site-footer { background: #07182b; }
+html.theme-dark .nav-pill a:hover { color: #0f365e; }
+html.theme-dark .header-cta { color: #0f365e; }
+html.theme-dark .btn--light { background: var(--surface); color: var(--ink); border-color: var(--line); }
+/* white cards and panels become dark surfaces */
+html.theme-dark .form-card,
+html.theme-dark .form-done,
+html.theme-dark .field__icon,
+html.theme-dark .audience,
+html.theme-dark .feature__icon,
+html.theme-dark .tabs,
+html.theme-dark .kpi,
+html.theme-dark .chart,
+html.theme-dark .table-wrap,
+html.theme-dark .chip span,
+html.theme-dark .toolbar input,
+html.theme-dark .toolbar select,
+html.theme-dark dialog.modal { background: var(--surface); border-color: var(--line); color: var(--ink); box-shadow: none; }
+html.theme-dark .form-row input,
+html.theme-dark .form-row select,
+html.theme-dark .form-row textarea,
+html.theme-dark .skills-form textarea,
+html.theme-dark .page-form textarea { background: #0f1b2d; border-color: var(--line); color: var(--ink); }
+html.theme-dark .hero::before { opacity: .06; }
+html.theme-dark .hero, html.theme-dark .page, html.theme-dark .auth, html.theme-dark .register { border-bottom-color: #1b2b42; }
+html.theme-dark .float-card { background: linear-gradient(135deg, rgba(23, 37, 57, .85), rgba(23, 37, 57, .6)); }
+html.theme-dark .avatars svg, html.theme-dark .avatars__more { border-color: var(--surface); background: var(--surface); }
+html.theme-dark .form-alert { background: #3a2119; color: #f0a585; }
+html.theme-dark .form-alert--ok { background: #12332f; color: #7fd3c8; }
+html.theme-dark .form-error { color: #f0a585; }
+html.theme-dark .badge--admin { background: #4a3d1c; color: var(--gold-light); }
+html.theme-dark .badge--viewer { background: #12332f; color: #7fd3c8; }
+html.theme-dark .danger-title { color: #f0a585 !important; }
+html.theme-dark img { filter: brightness(.92); }

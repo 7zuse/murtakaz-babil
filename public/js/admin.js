@@ -34,8 +34,7 @@
     'admin.user_update': 'تعديل من الإدارة', 'admin.user_update_role': 'تغيير الدور', 'admin.password_reset': 'إعادة تعيين كلمة المرور',
     'admin.setup': 'إنشاء المدير', 'export.csv': 'تصدير CSV', 'login.fail': 'دخول فاشل', 'login.staff': 'دخول موظف',
     'user.assessment': 'استبيان المهارات', 'user.data_export': 'تنزيل بياناته', 'user.self_delete': 'حذف حسابه',
-    'admin.user_delete': 'حذف مستخدم', 'page.create': 'إنشاء صفحة', 'page.update': 'تعديل صفحة', 'page.delete': 'حذف صفحة',
-    'backup.download': 'تنزيل نسخة احتياطية'
+    'admin.user_delete': 'حذف مستخدم', 'page.create': 'إنشاء صفحة', 'page.update': 'تعديل صفحة', 'page.delete': 'حذف صفحة'
   };
 
   // ---------- tabs ----------
