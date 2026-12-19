@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>تقرير الجاهزية — مرتكز بابل</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/register.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/i18n.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="index.html" class="brand">مرتكز بابل</a>
+      <div class="header-actions">
+        <a class="header-cta" href="profile.html" id="backLink">رجوع</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page">
+      <div class="container report">
+        <div class="report__actions">
+          <p class="form-hint" id="printHint">لحفظه ملف PDF: اضغط «طباعة» ثم اختر «حفظ بتنسيق PDF».</p>
+          <button type="button" class="btn btn--dark btn--sm" id="printBtn">طباعة / حفظ PDF</button>
+        </div>
+        <p class="form-alert" id="reportAlert" role="alert"></p>
+        <article class="report__sheet" id="sheet" hidden>
+          <div class="report__head">
+            <div>
+              <h1>تقرير الجاهزية لسوق العمل</h1>
+              <small>مرتكز بابل · منصة للتأهيل المهني لطلبة وشباب بابل، العراق</small>
+            </div>
+          </div>
+
+          <div class="report__person">
+            <img class="avatar avatar--lg" id="rPhoto" alt="الصورة الشخصية" hidden>
+            <div>
+              <h2 id="rName"></h2>
+              <div id="rSub"></div>
+            </div>
+          </div>
+
+          <div class="report__score">
+            <div><b id="rScore"></b></div>
+            <div style="flex:1">
+              <span id="rLevel"></span>
+              <div class="progress"><span id="rFill"></span></div>
+            </div>
+          </div>
+
+          <h3>البيانات الشخصية</h3>
+          <dl id="rPersonal"></dl>
+          <h3>المهارات والخبرة</h3>
+          <dl id="rSkills"></dl>
+          <h3>الهدف المهني</h3>
+          <dl id="rGoal"></dl>
+          <h3>النتائج</h3>
+          <dl id="rResults"></dl>
+
+          <div class="report__foot">
+            <span id="rIssued"></span>
+            <span>طريقة الحساب: نصف الدرجة من الاختبار، وربعها من سنوات الخبرة، وربعها من التقييم الذاتي.</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>

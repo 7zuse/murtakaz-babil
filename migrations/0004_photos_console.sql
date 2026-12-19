@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS user_photos (user_id INTEGER PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE, mime TEXT NOT NULL, data TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')));

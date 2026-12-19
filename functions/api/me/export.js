@@ -2,6 +2,7 @@
 import { requireUser, publicUser, USER_COLUMNS } from '../../../lib/auth.js';
 import { publicAssessment } from '../../../lib/assessment.js';
 import { audit } from '../../../lib/audit.js';
+import { hasPhoto } from '../../../lib/photo.js';
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -18,6 +19,7 @@ export async function onRequestGet(context) {
     exportedAt: new Date().toISOString(),
     site: 'مرتكز بابل — Murtakaz Babil',
     profile: { ...publicUser(u), consentAt: u.consent_at, consentVersion: u.consent_version },
+    hasProfilePhoto: await hasPhoto(env, me.id),   // the picture itself: /api/me/photo
     skillsAndReadiness: publicAssessment(assessment.results[0]),
     activity: history.results,
     sessions: sessions.results,

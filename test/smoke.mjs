@@ -21,6 +21,9 @@ function client() {
     const text = await res.text();
     let data; try { data = JSON.parse(text); } catch { data = text; }
     return { status: res.status, data, headers: res.headers };
+  }, raw: async function raw(method, path, bytes, type) {
+    const res = await fetch(BASE + path, { method, headers: { origin: BASE, cookie, 'content-type': type }, body: bytes });
+    return { status: res.status, type: res.headers.get('content-type'), bytes: new Uint8Array(await res.arrayBuffer()) };
   } };
 }
 
@@ -120,6 +123,56 @@ assert.ok(r.data.totals.assessed >= 1); assert.ok(r.data.perSkill.length >= 1);
 r = await admin.call('GET', '/api/admin/export?q=' + encodeURIComponent(reg.email));
 assert.ok(r.data.split('\r\n')[0].includes('readiness_level'));
 assert.ok(r.data.includes('مطوّر ويب'));
+r = await admin.call('GET', '/api/admin/stats');
+assert.ok(r.data.totals.completionRate > 0 && r.data.totals.completionRate <= 100);
+
+// filters: skills form done / missing, readiness level
+r = await admin.call('GET', '/api/admin/users?form=done&q=' + encodeURIComponent(reg.email));
+assert.equal(r.data.total, 1);
+r = await admin.call('GET', '/api/admin/users?form=missing&q=' + encodeURIComponent(reg.email));
+assert.equal(r.data.total, 0);
+r = await admin.call('GET', '/api/admin/users?readiness=' + encodeURIComponent('جاهز لسوق العمل') + '&q=' + encodeURIComponent(reg.email));
+assert.equal(r.data.total, 1);
+r = await admin.call('GET', '/api/admin/export?readiness=' + encodeURIComponent('يحتاج إلى تأهيل') + '&q=' + encodeURIComponent(reg.email));
+assert.equal(r.data.trim().split('\r\n').length, 1, 'export honours the readiness filter');
+
+// profile photo
+const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6]);
+r = await user.raw('PUT', '/api/me/photo', new Uint8Array([60, 115, 118, 103, 62]), 'image/jpeg');
+assert.equal(r.status, 415, 'non-image rejected');
+r = await user.raw('PUT', '/api/me/photo', new Uint8Array(400 * 1024).fill(0xff), 'image/jpeg');
+assert.equal(r.status, 413, 'big image rejected');
+r = await user.raw('PUT', '/api/me/photo', jpeg, 'image/jpeg');
+assert.equal(r.status, 200);
+r = await user.call('GET', '/api/me');
+assert.equal(r.data.user.hasPhoto, true);
+r = await user.raw('GET', '/api/me/photo');
+assert.equal(r.type, 'image/jpeg'); assert.deepEqual([...r.bytes], [...jpeg]);
+r = await admin.raw('GET', '/api/admin/users/' + id + '/photo');
+assert.equal(r.status, 200);
+r = await user.raw('GET', '/api/admin/users/' + id + '/photo');
+assert.equal(r.status, 404, 'admin photo route hidden from users');
+r = await anon.raw('GET', '/api/me/photo');
+assert.equal(r.status, 401);
+r = await admin.call('GET', '/api/admin/stats');
+assert.ok(r.data.totals.withPhoto >= 1);
+
+// audit-log viewer filters
+r = await admin.call('GET', '/api/admin/audit?action=user.photo');
+assert.ok(r.data.total >= 1 && r.data.entries.every((e) => e.action === 'user.photo'));
+assert.ok(r.data.actions.some((a) => a.action === 'user.photo'));
+r = await admin.call('GET', '/api/admin/audit?q=' + encodeURIComponent(reg.email));
+assert.ok(r.data.entries.length >= 1);
+r = await admin.call('GET', '/api/admin/audit?from=2000-01-01&to=2000-01-02');
+assert.equal(r.data.total, 0);
+
+// pages: report needs login, unknown address gets the site's 404 page
+r = await anon.call('GET', '/report.html');
+assert.equal(r.status, 302);
+r = await user.call('GET', '/report');
+assert.equal(r.status, 200);
+r = await anon.call('GET', '/no-such-page-' + rnd);
+assert.equal(r.status, 404); assert.ok(String(r.data).includes('الصفحة غير موجودة'));
 
 // admin pages
 r = await user.call('POST', '/api/admin/pages', { title: 'x', slug: 'x', body: 'x' });

@@ -51,6 +51,25 @@
           </div>
         </div>
 
+        <div class="form-card progress-card" id="progressCard">
+          <div class="photo-box">
+            <img class="avatar avatar--lg" id="photoImg" alt="الصورة الشخصية" hidden>
+            <div class="avatar avatar--lg avatar--empty" id="photoEmpty" aria-hidden="true"></div>
+            <label class="btn btn--light btn--sm" for="photoInput" id="photoBtn">إضافة صورة شخصية</label>
+            <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button type="button" class="link-btn" id="photoDelete" hidden>حذف الصورة</button>
+          </div>
+          <div class="progress-box">
+            <h2>اكتمال ملفك</h2>
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+              <span id="progressFill"></span>
+            </div>
+            <p class="progress-pct" id="progressPct"></p>
+            <ul class="progress-steps" id="progressSteps"></ul>
+            <p class="form-alert" id="photoAlert" role="alert"></p>
+          </div>
+        </div>
+
         <div class="profile-grid">
           <form class="form-card" id="profileForm" novalidate>
             <h2>البيانات الشخصية</h2>
@@ -121,6 +140,7 @@
               <small id="readinessTest"></small>
             </div>
             <a class="btn btn--dark form-submit" href="skills.html" id="skillsBtn">ابدأ الاستبيان</a>
+            <a class="btn btn--light form-submit" href="report.html" id="reportBtn" hidden>تقرير الجاهزية (طباعة / PDF)</a>
           </div>
 
           <form class="form-card" id="deleteForm" novalidate>

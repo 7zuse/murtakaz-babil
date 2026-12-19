@@ -32,7 +32,7 @@ function withHeaders(response) {
 }
 
 // Pages that need a signed-in user. Admin pages also need an admin/viewer role.
-const USER_PAGES = ['/profile', '/profile.html', '/skills', '/skills.html'];
+const USER_PAGES = ['/profile', '/profile.html', '/skills', '/skills.html', '/report', '/report.html'];
 const ADMIN_PAGES = ['/admin', '/admin.html'];
 const SETUP_PAGES = ['/setup', '/setup.html'];
 const AUTH_APIS = ['/api/login', '/api/login-2fa', '/api/register', '/api/setup'];
