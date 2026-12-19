@@ -2,11 +2,12 @@ import { json, readJson, nowIso } from '../../../lib/http.js';
 import { requireUser, publicUser, USER_COLUMNS } from '../../../lib/auth.js';
 import { validateProfile, duplicateError } from '../../../lib/validate.js';
 import { audit, diff } from '../../../lib/audit.js';
+import { hasPhoto } from '../../../lib/photo.js';
 
 export async function onRequestGet(context) {
   const me = requireUser(context);
   const row = await context.env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`).bind(me.id).first();
-  return json({ ok: true, user: { ...publicUser(row), twoFactor: !!me.totp_enabled } });
+  return json({ ok: true, user: { ...publicUser(row), twoFactor: !!me.totp_enabled, hasPhoto: await hasPhoto(context.env, me.id) } });
 }
 
 export async function onRequestPut(context) {

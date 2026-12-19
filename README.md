@@ -82,6 +82,7 @@ Paste the whole content of [`migrations/0001_init_console.sql`](migrations/0001_
 
 Then do the same with [`migrations/0002_skills_pages_console.sql`](migrations/0002_skills_pages_console.sql) (skills form and admin pages).
 Then [`migrations/0003_security_console.sql`](migrations/0003_security_console.sql) (two-step verification).
+Then [`migrations/0004_photos_console.sql`](migrations/0004_photos_console.sql) (profile photos; safe to run any time, the site works without it but photos stay off).
 **Already running the site?** Only run the files you haven't run yet. `0003` adds three columns to `users` and one table; run it **once** (running it twice gives "duplicate column", which is harmless).
 
 (Or from a computer with Node.js: `npx wrangler d1 execute <your-db-name> --remote --file migrations/0001_init.sql`, then the same with `0002_skills_pages.sql`.)

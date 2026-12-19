@@ -37,7 +37,8 @@
     'admin.user_delete': 'حذف مستخدم', 'page.create': 'إنشاء صفحة', 'page.update': 'تعديل صفحة', 'page.delete': 'حذف صفحة',
     'login.locked': 'إيقاف دخول مؤقت', 'login.2fa_fail': 'رمز تحقق خاطئ', 'logout.staff': 'خروج موظف',
     'admin.user_view': 'عرض بيانات مستخدم', 'admin.2fa_reset': 'إعادة ضبط التحقق بخطوتين',
-    '2fa.enable': 'تفعيل التحقق بخطوتين', '2fa.disable': 'إيقاف التحقق بخطوتين', 'export.token_fail': 'رمز تصدير خاطئ'
+    '2fa.enable': 'تفعيل التحقق بخطوتين', '2fa.disable': 'إيقاف التحقق بخطوتين', 'export.token_fail': 'رمز تصدير خاطئ',
+    'user.photo': 'رفع صورة شخصية', 'user.photo_delete': 'حذف الصورة الشخصية'
   };
 
   // ---------- tabs ----------
@@ -101,10 +102,11 @@
     if (!s.ok) return;
     const k = $('kpis');
     k.textContent = '';
-    [['total', 'إجمالي المسجّلين'], ['today', 'اليوم'], ['last7', 'آخر 7 أيام'], ['last30', 'آخر 30 يوماً'], ['loggedIn', 'عادوا وسجّلوا الدخول'], ['assessed', 'أكملوا استبيان المهارات'], ['avgReadiness', 'متوسط الجاهزية']].forEach(function (x) {
+    [['total', 'إجمالي المسجّلين'], ['today', 'اليوم'], ['last7', 'آخر 7 أيام'], ['last30', 'آخر 30 يوماً'], ['loggedIn', 'عادوا وسجّلوا الدخول'], ['assessed', 'أكملوا استبيان المهارات'], ['completionRate', 'نسبة الإكمال'], ['avgReadiness', 'متوسط الجاهزية'], ['withPhoto', 'أضافوا صورة شخصية'], ['fullProfileRate', 'ملف مكتمل بالكامل']].forEach(function (x) {
       const d = el('div', null, 'kpi');
       const v = s.totals[x[0]];
-      d.appendChild(el('b', x[0] === 'avgReadiness' ? (v === null ? '—' : v + '%') : v));
+      const isPct = x[0] === 'avgReadiness' || x[0] === 'completionRate' || x[0] === 'fullProfileRate';
+      d.appendChild(el('b', isPct ? (v === null || v === undefined ? '—' : v + '%') : (v || 0)));
       d.appendChild(el('span', x[1]));
       k.appendChild(d);
     });
@@ -173,6 +175,7 @@
     timer = setTimeout(function () { page = 1; loadUsers(); }, 300);
   });
   filters.addEventListener('submit', function (e) { e.preventDefault(); });
+  filters.addEventListener('reset', function () { setTimeout(function () { page = 1; loadUsers(); }, 0); });
   $('prev').addEventListener('click', function () { page--; loadUsers(); });
   $('next').addEventListener('click', function () { page++; loadUsers(); });
 
@@ -198,6 +201,13 @@
 
     $('reset2faBox').hidden = !(me.role === 'admin' && u.twoFactor);
     showAssessment(res.assessment);
+    const photo = $('editPhoto');
+    photo.hidden = true;
+    photo.onerror = function () { photo.hidden = true; };
+    photo.onload = function () { photo.hidden = false; };
+    photo.src = '/api/admin/users/' + u.id + '/photo?t=' + Date.now();
+    $('reportBox').hidden = !res.assessment;
+    $('reportLink').href = '/report.html?id=' + u.id;
 
     const h = $('history');
     h.textContent = '';
@@ -330,11 +340,27 @@
   });
 
   // ---------- audit ----------
+  const auditFilters = $('auditFilters');
+  let auditActionsFilled = false;
   async function loadAudit() {
-    const res = await MB.call('GET', '/api/admin/audit?page=' + auditPage);
+    const p = new URLSearchParams();
+    new FormData(auditFilters).forEach(function (v, k) { if (v) p.set(k, v); });
+    p.set('page', auditPage);
+    const res = await MB.call('GET', '/api/admin/audit?' + p.toString());
     const tbody = $('auditRows');
     tbody.textContent = '';
     if (!res.ok) return;
+    if (!auditActionsFilled && res.actions) {
+      auditActionsFilled = true;
+      res.actions.forEach(function (a) {
+        auditFilters.action.appendChild(new Option((ACTION_LABEL[a.action] || a.action) + ' (' + a.n + ')', a.action));
+      });
+    }
+    if (!res.entries.length) {
+      const tr = document.createElement('tr');
+      const td = el('td', 'لا توجد سجلات مطابقة', 'empty'); td.colSpan = 6;
+      tr.appendChild(td); tbody.appendChild(tr);
+    }
     res.entries.forEach(function (a) {
       const tr = document.createElement('tr');
       tr.appendChild(el('td', fmtTime(a.created_at)));
@@ -347,12 +373,20 @@
       const ip = el('td', a.ip); ip.dir = 'ltr'; tr.appendChild(ip);
       tbody.appendChild(tr);
     });
-    $('auditPage').textContent = 'صفحة ' + auditPage;
+    const pages = Math.max(1, Math.ceil((res.total || 0) / 50));
+    $('auditPage').textContent = (res.total || 0) + ' نتيجة · صفحة ' + auditPage + ' من ' + pages;
     $('auditPrev').disabled = auditPage <= 1;
-    $('auditNext').disabled = res.entries.length < 50;
+    $('auditNext').disabled = auditPage >= pages;
   }
   $('auditPrev').addEventListener('click', function () { auditPage--; loadAudit(); });
   $('auditNext').addEventListener('click', function () { auditPage++; loadAudit(); });
+  let auditTimer = null;
+  auditFilters.addEventListener('input', function () {
+    clearTimeout(auditTimer);
+    auditTimer = setTimeout(function () { auditPage = 1; loadAudit(); }, 300);
+  });
+  auditFilters.addEventListener('submit', function (e) { e.preventDefault(); });
+  auditFilters.addEventListener('reset', function () { setTimeout(function () { auditPage = 1; loadAudit(); }, 0); });
 
   // ---------- security: two-step verification ----------
   const tfaSetup = $('tfaSetupForm');
@@ -407,6 +441,7 @@
     $('whoami').textContent = me.fullName + ' · ' + ROLE_LABEL[me.role];
     cfg.statuses.forEach(function (s) { filters.status.appendChild(new Option(s, s)); });
     cfg.fields.forEach(function (s) { filters.field.appendChild(new Option(s, s)); });
+    (cfg.readinessLevels || []).forEach(function (s) { filters.readiness.appendChild(new Option(s, s)); });
     if (me.role !== 'admin') {
       $('auditTab').hidden = true;
       document.querySelectorAll('.admin-only').forEach(function (n) { n.hidden = true; });

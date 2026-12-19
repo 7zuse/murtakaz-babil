@@ -18,12 +18,15 @@ import * as adminExport from '../functions/api/admin/export.js';
 import * as meAssessment from '../functions/api/me/assessment.js';
 import * as meExport from '../functions/api/me/export.js';
 import * as meDelete from '../functions/api/me/delete.js';
+import * as mePhoto from '../functions/api/me/photo.js';
+import * as adminUserPhoto from '../functions/api/admin/users/[id]/photo.js';
 import * as pages from '../functions/api/pages.js';
 import * as adminPages from '../functions/api/admin/pages/index.js';
 import * as adminPage from '../functions/api/admin/pages/[id].js';
 import * as pageView from '../functions/p/[slug].js';
 import { error } from '../lib/http.js';
 import { cleanup } from '../lib/cleanup.js';
+import { notFoundPage } from '../lib/pages.js';
 
 const ROUTES = [
   ['/api/config', config],
@@ -36,6 +39,7 @@ const ROUTES = [
   ['/api/me/password', mePassword],
   ['/api/me/2fa', me2fa],
   ['/api/admin/users', adminUsers],
+  [/^\/api\/admin\/users\/([^/]+)\/photo$/, adminUserPhoto, ['id']],
   [/^\/api\/admin\/users\/([^/]+)$/, adminUser, ['id']],
   ['/api/admin/stats', adminStats],
   ['/api/admin/audit', adminAudit],
@@ -43,6 +47,7 @@ const ROUTES = [
   ['/api/me/assessment', meAssessment],
   ['/api/me/export', meExport],
   ['/api/me/delete', meDelete],
+  ['/api/me/photo', mePhoto],
   ['/api/pages', pages],
   ['/api/admin/pages', adminPages],
   [/^\/api\/admin\/pages\/([^/]+)$/, adminPage, ['id']],
@@ -85,7 +90,12 @@ export default {
       if (pv && (request.method === 'GET' || request.method === 'HEAD')) {
         return pageView.onRequestGet({ request, env, params: { slug: pv[1] }, data });
       }
-      return env.ASSETS.fetch(request);
+      const res = await env.ASSETS.fetch(request);
+      // unknown address: show the site's own "page not found" page instead of a blank error
+      if (res.status === 404 && (request.method === 'GET' || request.method === 'HEAD')) {
+        return new Response(notFoundPage(), { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+      }
+      return res;
     };
 
     return middleware.onRequest({ request, env, params: {}, data, next, waitUntil: ctx.waitUntil.bind(ctx) });

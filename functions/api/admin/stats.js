@@ -30,10 +30,20 @@ export async function onRequestGet(context) {
   ]);
   const as = assess.results[0];
   const t = totals.results[0];
+  // profile photos live in their own table (migration 0004); count 0 until it exists
+  let withPhoto = 0, complete = 0;
+  try {
+    const ph = await db.prepare(`SELECT COUNT(*) AS n, SUM(p.user_id IN (SELECT user_id FROM assessments)) AS complete
+                                   FROM user_photos p JOIN users u ON u.id = p.user_id WHERE u.role = 'user'`).first();
+    withPhoto = ph.n || 0; complete = ph.complete || 0;
+  } catch {}
+  const pct = (n) => (t.total ? Math.round((n / t.total) * 100) : null);
   return json({
     ok: true,
     totals: { total: t.total || 0, last7: t.last7 || 0, last30: t.last30 || 0, today: t.today || 0, loggedIn: t.loggedIn || 0,
-              assessed: as.n || 0, avgReadiness: as.avgReadiness ?? null },
+              assessed: as.n || 0, avgReadiness: as.avgReadiness ?? null,
+              // completion rate = share of registered users who filled in the skills & readiness form
+              completionRate: pct(as.n || 0), withPhoto, fullProfileRate: pct(complete) },
     perDay: perDay.results,
     perField: perField.results,
     perStatus: perStatus.results,
