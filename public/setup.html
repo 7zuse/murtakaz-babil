@@ -84,6 +84,29 @@
           </div>
           <button class="btn btn--dark form-submit" type="submit">إنشاء المدير</button>
         </form>
+
+        <h1 class="recover-title">نسيت كلمة مرور المدير؟<span>استعادة حساب المدير برمز الإعداد</span></h1>
+        <form class="form-card" id="recoverForm" novalidate>
+          <p class="form-alert" id="recoverAlert" role="alert"></p>
+          <div class="form-row">
+            <label for="r_token">رمز الإعداد (SETUP_TOKEN)</label>
+            <input id="r_token" name="token" type="password" dir="ltr" autocomplete="off" required>
+          </div>
+          <div class="form-row">
+            <label for="r_email">بريد حساب المدير</label>
+            <input id="r_email" name="email" type="email" dir="ltr" required>
+            <p class="form-error" id="emailError"></p>
+          </div>
+          <div class="form-row">
+            <label for="r_password">كلمة المرور الجديدة (12 حرفاً على الأقل)</label>
+            <input id="r_password" name="password" type="password" dir="ltr" autocomplete="new-password" required>
+          </div>
+          <label class="form-check" for="r_reset2fa">
+            <input id="r_reset2fa" name="reset2fa" type="checkbox">
+            <span>فقدت هاتفي أيضاً: أوقف التحقق بخطوتين لهذا الحساب</span>
+          </label>
+          <button class="btn btn--light form-submit" type="submit">تعيين كلمة المرور الجديدة</button>
+        </form>
       </div>
     </section>
   </main>

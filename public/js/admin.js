@@ -31,7 +31,7 @@
   const ROLE_LABEL = { user: 'مستخدم', viewer: 'مشاهد', admin: 'مدير' };
   const ACTION_LABEL = {
     'user.register': 'تسجيل جديد', 'user.self_update': 'تعديل ذاتي', 'user.password_change': 'تغيير كلمة المرور',
-    'admin.user_update': 'تعديل من الإدارة', 'admin.user_update_role': 'تغيير الدور', 'admin.password_reset': 'إعادة تعيين كلمة المرور',
+    'admin.user_update': 'تعديل من الإدارة', 'admin.user_update_role': 'تغيير الدور', 'admin.password_reset': 'إعادة تعيين كلمة المرور', 'admin.password_reset_fail': 'محاولة إعادة تعيين بكلمة مرور مدير خاطئة', 'admin.recover': 'استعادة حساب المدير',
     'admin.setup': 'إنشاء المدير', 'export.csv': 'تصدير CSV', 'login.fail': 'دخول فاشل', 'login.staff': 'دخول موظف',
     'user.assessment': 'استبيان المهارات', 'user.data_export': 'تنزيل بياناته', 'user.self_delete': 'حذف حسابه',
     'admin.user_delete': 'حذف مستخدم', 'page.create': 'إنشاء صفحة', 'page.update': 'تعديل صفحة', 'page.delete': 'حذف صفحة',
@@ -195,11 +195,12 @@
     MB.fillSelect(editForm.status, cfg.statuses.indexOf(u.status) === -1 ? [u.status].concat(cfg.statuses) : cfg.statuses, u.status);
     MB.fillSelect(editForm.field, cfg.fields.indexOf(u.field) === -1 ? [u.field].concat(cfg.fields) : cfg.fields, u.field);
     editForm.role.value = u.role;
-    editForm.newPassword.value = '';
     const readOnly = me.role !== 'admin';
     editForm.querySelectorAll('input, select').forEach(function (i) { i.disabled = readOnly; });
 
     $('reset2faBox').hidden = !(me.role === 'admin' && u.twoFactor);
+    $('openResetBtn').disabled = me.role !== 'admin' || u.id === me.id;
+    $('openResetBtn').title = u.id === me.id ? 'لحسابك أنت: تبويب الأمان ← تغيير كلمة مروري' : '';
     showAssessment(res.assessment);
     const photo = $('editPhoto');
     photo.hidden = true;
@@ -215,7 +216,7 @@
     res.history.forEach(function (a) {
       h.appendChild(el('li', fmtTime(a.created_at) + ' · ' + (ACTION_LABEL[a.action] || a.action) + (a.actor_email ? ' · ' + a.actor_email : '')));
     });
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   }
 
   $('cancelBtn').addEventListener('click', function () { dialog.close(); });
@@ -257,6 +258,87 @@
     MB.alertBox($('editAlert'), 'تم إيقاف التحقق بخطوتين لهذا الحساب', true);
   });
 
+  // ---------- reset password panel ----------
+  const resetDialog = $('resetDialog');
+  const resetForm = $('resetForm');
+
+  function resetMode() { return resetForm.querySelector('input[name="mode"]:checked').value; }
+  resetForm.querySelectorAll('input[name="mode"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      $('resetTypedRow').hidden = resetMode() !== 'set';
+      if (resetMode() === 'set') resetForm.resetPassword.focus();
+    });
+  });
+
+  $('openResetBtn').addEventListener('click', function () {
+    if (!editing || me.role !== 'admin' || editing.id === me.id) return;
+    resetForm.reset();
+    MB.alertBox($('resetAlert'), '');
+    MB.showErrors(resetForm, {});
+    $('resetTitle').textContent = 'إعادة تعيين كلمة المرور: ' + editing.fullName;
+    $('resetTypedRow').hidden = true;
+    $('resetInputs').hidden = false;
+    $('resetResult').hidden = true;
+    $('resetValue').textContent = '';
+    resetDialog.showModal();
+  });
+  $('resetCancel').addEventListener('click', function () { resetDialog.close(); });
+
+  resetForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!editing || me.role !== 'admin') return;
+    MB.alertBox($('resetAlert'), '');
+    MB.showErrors(resetForm, {});
+    const mode = resetMode();
+    if (!resetForm.adminPassword.value) { MB.showErrors(resetForm, { adminPassword: 'اكتب كلمة مرورك للتأكيد' }); return; }
+    $('resetSubmit').disabled = true;
+    const res = await MB.call('POST', '/api/admin/users/' + editing.id + '/password', {
+      mode: mode,
+      newPassword: mode === 'set' ? resetForm.resetPassword.value : undefined,
+      mustChange: resetForm.mustChange.checked,
+      adminPassword: resetForm.adminPassword.value
+    });
+    $('resetSubmit').disabled = false;
+    resetForm.adminPassword.value = '';
+    if (!res.ok) { MB.showErrors(resetForm, res.fields); MB.alertBox($('resetAlert'), res.error || 'تعذّرت إعادة التعيين'); return; }
+    let msg = 'تمت إعادة تعيين كلمة المرور وتسجيل خروجه من كل الأجهزة.';
+    if (res.mustChange) msg += ' سيُطلب منه اختيار كلمة مرور جديدة عند الدخول.';
+    if (res.needsMigration) msg += ' (لتفعيل «اختيار كلمة مرور جديدة عند الدخول» شغّل ملف الترحيل 0005 في D1.)';
+    MB.alertBox($('resetAlert'), msg, true);
+    $('resetInputs').hidden = true;
+    $('resetResult').hidden = false;
+    if (res.password) {
+      $('resetValue').textContent = res.password;
+      $('resetValue').closest('p').hidden = false;
+      $('resetResult').querySelector('p').hidden = false;
+      $('resetCopy').hidden = false;
+      $('resetHint').hidden = false;
+    } else {
+      $('resetValue').closest('p').hidden = true;
+      $('resetResult').querySelector('p').hidden = true;
+      $('resetCopy').hidden = true;
+      $('resetHint').hidden = true;
+    }
+  });
+
+  $('resetCopy').addEventListener('click', async function () {
+    try {
+      await navigator.clipboard.writeText($('resetValue').textContent);
+      $('resetCopy').textContent = 'تم النسخ ✓';
+    } catch (e) {
+      const range = document.createRange();
+      range.selectNodeContents($('resetValue'));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    }
+    setTimeout(function () { $('resetCopy').textContent = 'نسخ'; }, 2000);
+  });
+  $('resetDone').addEventListener('click', function () {
+    $('resetValue').textContent = '';
+    resetDialog.close();
+    openEdit(editing.id);         // refresh the history list
+  });
+  resetDialog.addEventListener('close', function () { $('resetValue').textContent = ''; });
+
   editForm.addEventListener('submit', async function (e) {
     e.preventDefault();
     if (!editing || me.role !== 'admin') return;
@@ -267,7 +349,6 @@
       if (k === 'phone') v = MB.toLatinDigits(v);
       if (String(v) !== String(editing[map[k]])) body[k] = v;   // send only what changed
     });
-    if (editForm.newPassword.value) body.newPassword = editForm.newPassword.value;
     if (!Object.keys(body).length) { dialog.close(); return; }
     const res = await MB.call('PUT', '/api/admin/users/' + editing.id, body);
     if (!res.ok) { MB.showErrors(editForm, res.fields); MB.alertBox($('editAlert'), res.error); return; }

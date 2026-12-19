@@ -14,6 +14,7 @@
 
   function done(res) {
     const next = safeNext();
+    if (res.mustChange) { location.href = res.redirect; return; }
     location.href = next && (res.role !== 'user' || next.indexOf('admin') === -1) ? next : res.redirect;
   }
 

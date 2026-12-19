@@ -57,6 +57,8 @@ export async function finishLogin(env, request, user, extra = {}) {
   await env.DB.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').bind(nowIso(), user.id).run();
   if (user.role !== 'user') await audit(env, request, user, 'login.staff', user.id, extra.twoFactor ? { twoFactor: true } : null);
   const cookie = await createSession(env, request, user.id, user.role);
-  const redirect = user.role === 'user' ? '/profile.html' : '/admin.html';
-  return json({ ok: true, role: user.role, redirect }, 200, { 'set-cookie': cookie });
+  // after an admin reset the password, the person must choose their own before anything else
+  const mustChange = !!user.must_change_password;
+  const redirect = mustChange ? '/change-password.html' : user.role === 'user' ? '/profile.html' : '/admin.html';
+  return json({ ok: true, role: user.role, redirect, mustChange }, 200, { 'set-cookie': cookie });
 }

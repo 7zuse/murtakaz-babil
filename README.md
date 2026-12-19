@@ -83,6 +83,10 @@ Paste the whole content of [`migrations/0001_init_console.sql`](migrations/0001_
 Then do the same with [`migrations/0002_skills_pages_console.sql`](migrations/0002_skills_pages_console.sql) (skills form and admin pages).
 Then [`migrations/0003_security_console.sql`](migrations/0003_security_console.sql) (two-step verification).
 Then [`migrations/0004_photos_console.sql`](migrations/0004_photos_console.sql) (profile photos; safe to run any time, the site works without it but photos stay off).
+
+Then [`migrations/0005_password_reset_console.sql`](migrations/0005_password_reset_console.sql) ("choose a new password at next login" after an admin reset; safe to run any time, resets work without it but the forced change is skipped).
+
+**Forgot password:** an admin opens the person in *المسجّلون* → *إعادة تعيين كلمة المرور*, gets a temporary password (shown once) and sends it to them; they must pick their own at next login. If the admin password itself is lost, set `SETUP_TOKEN` in Cloudflare, open `/setup.html` → *نسيت كلمة مرور المدير؟*, then delete `SETUP_TOKEN` again.
 **Already running the site?** Only run the files you haven't run yet. `0003` adds three columns to `users` and one table; run it **once** (running it twice gives "duplicate column", which is harmless).
 
 (Or from a computer with Node.js: `npx wrangler d1 execute <your-db-name> --remote --file migrations/0001_init.sql`, then the same with `0002_skills_pages.sql`.)

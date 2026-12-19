@@ -7,7 +7,7 @@ import { hasPhoto } from '../../../lib/photo.js';
 export async function onRequestGet(context) {
   const me = requireUser(context);
   const row = await context.env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`).bind(me.id).first();
-  return json({ ok: true, user: { ...publicUser(row), twoFactor: !!me.totp_enabled, hasPhoto: await hasPhoto(context.env, me.id) } });
+  return json({ ok: true, user: { ...publicUser(row), twoFactor: !!me.totp_enabled, mustChangePassword: !!me.must_change_password, hasPhoto: await hasPhoto(context.env, me.id) } });
 }
 
 export async function onRequestPut(context) {

@@ -20,6 +20,7 @@ import * as meExport from '../functions/api/me/export.js';
 import * as meDelete from '../functions/api/me/delete.js';
 import * as mePhoto from '../functions/api/me/photo.js';
 import * as adminUserPhoto from '../functions/api/admin/users/[id]/photo.js';
+import * as adminUserPassword from '../functions/api/admin/users/[id]/password.js';
 import * as pages from '../functions/api/pages.js';
 import * as adminPages from '../functions/api/admin/pages/index.js';
 import * as adminPage from '../functions/api/admin/pages/[id].js';
@@ -40,6 +41,7 @@ const ROUTES = [
   ['/api/me/2fa', me2fa],
   ['/api/admin/users', adminUsers],
   [/^\/api\/admin\/users\/([^/]+)\/photo$/, adminUserPhoto, ['id']],
+  [/^\/api\/admin\/users\/([^/]+)\/password$/, adminUserPassword, ['id']],
   [/^\/api\/admin\/users\/([^/]+)$/, adminUser, ['id']],
   ['/api/admin/stats', adminStats],
   ['/api/admin/audit', adminAudit],

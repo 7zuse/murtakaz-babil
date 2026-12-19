@@ -1,8 +1,9 @@
-import { json, readJson, HttpError, clientIp, nowIso } from '../../../lib/http.js';
+import { json, readJson, HttpError } from '../../../lib/http.js';
 import { requireUser } from '../../../lib/auth.js';
 import { validatePassword } from '../../../lib/validate.js';
-import { hashPassword, verifyPassword } from '../../../lib/crypto.js';
-import { destroyAllSessions, createSession } from '../../../lib/session.js';
+import { verifyPassword } from '../../../lib/crypto.js';
+import { createSession } from '../../../lib/session.js';
+import { setPassword } from '../../../lib/passwords.js';
 import { enforce } from '../../../lib/ratelimit.js';
 import { audit } from '../../../lib/audit.js';
 
@@ -18,10 +19,14 @@ export async function onRequestPost(context) {
   const err = validatePassword(body.newPassword);
   if (err) throw new HttpError(err, 422, { fields: { newPassword: err } });
 
-  await env.DB.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')
-    .bind(await hashPassword(body.newPassword, env), nowIso(), me.id).run();
-  await destroyAllSessions(env, me.id);             // sign out every other device
-  await audit(env, request, me, 'user.password_change', me.id);
+  if (body.newPassword === body.currentPassword) {
+    const same = 'اختر كلمة مرور مختلفة عن الحالية';
+    throw new HttpError(same, 422, { fields: { newPassword: same } });
+  }
+
+  await setPassword(env, me.id, body.newPassword, false);   // also clears "must change" and signs out every device
+  await audit(env, request, me, 'user.password_change', me.id, me.must_change_password ? { afterReset: true } : null);
   const cookie = await createSession(env, request, me.id, me.role);
-  return json({ ok: true }, 200, { 'set-cookie': cookie });
+  const redirect = me.role === 'user' ? '/profile.html' : '/admin.html';
+  return json({ ok: true, redirect }, 200, { 'set-cookie': cookie });
 }
