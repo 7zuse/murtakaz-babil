@@ -41,6 +41,9 @@ Arabic (RTL) is the default. The **English** button in the header switches to En
 - Passwords hashed with PBKDF2-SHA256 (100,000 iterations, random salt).
 - Sessions: random 256-bit token in an `HttpOnly; Secure; SameSite=Lax` `__Host-` cookie; only its SHA-256 is stored. 7-day expiry for users, **12 hours for admins and viewers**. Changing a password or role, or turning on two-step verification, signs out the account's other sessions.
 - **Two-step verification (staff):** dashboard → **الأمان** tab → turn on, type the key into Google/Microsoft Authenticator, confirm with a code. After that every login asks for the 6-digit code (a code can't be reused; 5 wrong codes cancel the login). An admin can reset it for a staff member who lost their phone (edit user → reset). Set `STAFF_2FA_REQUIRED=1` to block all admin data until each staff account has it on.
+- **Hidden admin area:** to anyone who isn't signed in as admin/viewer, `/admin.html` and every `/api/admin/…` call answer "not found" (404). Staff sign in at `/login.html` and are taken to the dashboard. `/setup.html` also answers 404 once `SETUP_TOKEN` is removed.
+- **Turnstile** (Cloudflare's "are you a person?" check) on login and registration, once `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET` are set (Cloudflare → Turnstile → Add widget, hostname = the site's hostname).
+- **Per-IP limits counted by Cloudflare** (`ratelimits` in `wrangler.jsonc`, no database writes): 120 API calls a minute, and 20 login/register/setup tries a minute, on top of the D1 limits below.
 - Weak passwords: common ones like `password1`, `abc12345`, `qwerty123` are refused.
 - CSRF: every POST/PUT to `/api/` must come from the site's own origin.
 - Rate limits (stored in D1): registration 15 tries per 5 min per IP, first-admin setup 10 per 5 min, login 30 per 5 min per IP, and an account is locked for 5 min after 8 wrong passwords. To clear all limits at once, run `DELETE FROM rate_limits;` in the D1 console. (Limits are generous per IP because Iraqi mobile carriers put many users behind one IP.)
@@ -107,6 +110,8 @@ Pages project → **Settings → Variables and Secrets** (Production):
 | `MIN_AGE` | Text | Minimum age to register, e.g. `16` or `18`. Default `16`. | Recommended |
 | `SETUP_TOKEN` | Secret | A long random string (16+ chars). Only used once, to create the first admin. | Yes, for step 4 |
 | `EXPORT_TOKEN` | Secret | A long random string (32+ chars). Lets Power BI pull the CSV automatically. | Optional |
+| `TURNSTILE_SITE_KEY` | Text | Site key of a Turnstile widget. Needs `TURNSTILE_SECRET` too. | Recommended |
+| `TURNSTILE_SECRET` | Secret | Secret key of the same widget. | Recommended |
 | `STAFF_2FA_REQUIRED` | Text | `1` = admins and viewers must turn on two-step verification before they can see any data. Set it after every staff member has turned it on. | Recommended |
 | `PBKDF2_ITERATIONS` | Text | Only if logins fail with Cloudflare error 1102 (CPU limit on the free plan): set `50000`. | No |
 

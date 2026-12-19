@@ -3,6 +3,7 @@
   const alertEl = document.getElementById('formAlert');
   const submit = form.querySelector('.form-submit');
   const codeRow = document.getElementById('codeRow');
+  const human = MB.human(document.getElementById('turnstileBox'));
   let ticket = null;          // set after a correct password when the account uses two-step verification
 
   // only follow same-site relative paths after login
@@ -31,6 +32,7 @@
     form.password.closest('.form-row').hidden = false;
     form.password.value = '';
     codeRow.hidden = true;
+    document.getElementById('turnstileBox').hidden = false;
     MB.alertBox(alertEl, message);
   }
 
@@ -51,9 +53,11 @@
       done(res);
       return;
     }
-    res = await MB.call('POST', '/api/login', { email: form.email.value.trim(), password: form.password.value });
+    res = await MB.call('POST', '/api/login', { email: form.email.value.trim(), password: form.password.value, turnstileToken: human.token() });
     submit.disabled = false;
+    human.reset();                        // each check can be used once
     if (!res.ok) { MB.alertBox(alertEl, res.error || 'تعذّر تسجيل الدخول'); return; }
+    document.getElementById('turnstileBox').hidden = true;
     if (res.need2fa) { askForCode(res.ticket); return; }
     done(res);
   });

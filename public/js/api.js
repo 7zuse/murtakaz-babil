@@ -85,5 +85,33 @@ window.MB = (function () {
     }
   });
 
-  return { call: call, toLatinDigits: toLatinDigits, showErrors: showErrors, alertBox: alertBox, fillSelect: fillSelect, logout: logout };
+  // Cloudflare Turnstile ("are you a person?") on login and registration.
+  // Does nothing until the site key and secret are set in Cloudflare (see README).
+  // Usage: const human = MB.human(containerElement); ... body.turnstileToken = human.token(); ... human.reset();
+  function human(container) {
+    let token = '', widget = null;
+    const api = { token: function () { return token; }, reset: function () { token = ''; if (widget !== null && window.turnstile) window.turnstile.reset(widget); } };
+    if (!container) return api;
+    call('GET', '/api/config').then(function (cfg) {
+      if (!cfg.turnstileSiteKey) return;
+      const lang = document.documentElement.lang === 'en' ? 'en' : 'ar';
+      function render() {
+        widget = window.turnstile.render(container, {
+          sitekey: cfg.turnstileSiteKey, language: lang, theme: 'auto',
+          callback: function (t) { token = t; },
+          'expired-callback': function () { token = ''; },
+          'error-callback': function () { token = ''; }
+        });
+      }
+      if (window.turnstile) { render(); return; }
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.addEventListener('load', render);
+      document.head.appendChild(s);
+    });
+    return api;
+  }
+
+  return { human: human, call: call, toLatinDigits: toLatinDigits, showErrors: showErrors, alertBox: alertBox, fillSelect: fillSelect, logout: logout };
 })();

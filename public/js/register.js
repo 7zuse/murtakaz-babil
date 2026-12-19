@@ -4,6 +4,7 @@
   const form = document.getElementById('registerForm');
   const done = document.getElementById('registerDone');
   if (!form || !done) return;
+  const human = MB.human(document.getElementById('turnstileBox'));
 
   const fullName = document.getElementById('fullName');
   const phone = document.getElementById('phone');
@@ -78,6 +79,7 @@
 
     submit.disabled = true;
     const res = await MB.call('POST', '/api/register', {
+      turnstileToken: human.token(),
       fullName: name,
       phone: number,
       birthDate: born,
@@ -89,6 +91,7 @@
       website: form.website.value
     });
     submit.disabled = false;
+    human.reset();
 
     if (!res.ok) {
       if (res.fields) MB.showErrors(form, res.fields);

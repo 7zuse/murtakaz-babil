@@ -3,6 +3,7 @@ import { verifyPassword, dummyHash, randomToken, sha256 } from '../../lib/crypto
 import { createSession } from '../../lib/session.js';
 import { enforce, hit, reset } from '../../lib/ratelimit.js';
 import { audit } from '../../lib/audit.js';
+import { requireHuman } from '../../lib/turnstile.js';
 
 const WRONG = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
 export const CHALLENGE_SECONDS = 300;
@@ -13,6 +14,7 @@ export async function onRequestPost(context) {
   await enforce(env, `login:ip:${ip}`, 30, 300);            // 30 attempts per IP per 5 min (shared carrier IPs)
 
   const body = await readJson(request);
+  await requireHuman(env, request, body.turnstileToken);
   const email = String(body.email || '').trim().toLowerCase().slice(0, 254);
   const password = String(body.password || '').slice(0, 128);
   if (!email || !password) throw new HttpError(WRONG, 401);
