@@ -21,7 +21,14 @@
       "migrations_dir": "migrations"
     }
   ],
-  // MIN_AGE, SETUP_TOKEN, EXPORT_TOKEN are set in the dashboard (Settings → Variables and Secrets).
+  // MIN_AGE, SETUP_TOKEN, EXPORT_TOKEN, STAFF_2FA_REQUIRED are set in the dashboard (Settings → Variables and Secrets).
   "keep_vars": true,
+  // Per-IP limits counted by Cloudflare itself (no database writes): all API calls, and login/register/setup.
+  "ratelimits": [
+    { "name": "API_LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
+    { "name": "AUTH_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ],
+  // daily clean-up of expired sessions and rate-limit rows (src/worker.js → scheduled)
+  "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true }
 }

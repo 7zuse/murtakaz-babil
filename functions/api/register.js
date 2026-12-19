@@ -4,6 +4,7 @@ import { hashPassword } from '../../lib/crypto.js';
 import { createSession } from '../../lib/session.js';
 import { enforce } from '../../lib/ratelimit.js';
 import { audit } from '../../lib/audit.js';
+import { requireHuman } from '../../lib/turnstile.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -13,6 +14,7 @@ export async function onRequestPost(context) {
   const body = await readJson(request);
   // honeypot field: real people never see it
   if (body.website) throw new HttpError('طلب مرفوض', 400);
+  await requireHuman(env, request, body.turnstileToken);
 
   const profile = validateProfile(body, env);
   const pwError = validatePassword(body.password);

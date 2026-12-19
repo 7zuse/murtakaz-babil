@@ -1,10 +1,13 @@
 // Runs before every request (pages and API): error handling, CSRF check, auth guard, security headers.
 import { error, HttpError } from '../lib/http.js';
 import { getSessionUser } from '../lib/session.js';
+import { clientIp } from '../lib/http.js';
+import { notFoundPage } from '../lib/pages.js';
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://challenges.cloudflare.com",      // Turnstile
+  "frame-src https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data:",
@@ -31,6 +34,22 @@ function withHeaders(response) {
 // Pages that need a signed-in user. Admin pages also need an admin/viewer role.
 const USER_PAGES = ['/profile', '/profile.html', '/skills', '/skills.html'];
 const ADMIN_PAGES = ['/admin', '/admin.html'];
+const SETUP_PAGES = ['/setup', '/setup.html'];
+const AUTH_APIS = ['/api/login', '/api/login-2fa', '/api/register', '/api/setup'];
+
+// To anyone who isn't staff, admin pages and the admin API look like they don't exist.
+function notFound(path) {
+  if (path.startsWith('/api/')) return error('غير موجود', 404);
+  return new Response(notFoundPage(), { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+const isStaff = (u) => !!u && (u.role === 'admin' || u.role === 'viewer');
+
+// Cloudflare's built-in rate limiter (wrangler.jsonc → ratelimits). Counted per IP, costs no database writes.
+// Skipped where the binding doesn't exist (Pages, local dev without it).
+async function overLimit(binding, key) {
+  if (!binding || typeof binding.limit !== 'function') return false;
+  try { return !(await binding.limit({ key })).success; } catch { return false; }
+}
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -45,17 +64,32 @@ export async function onRequest(context) {
       if (!origin || origin !== url.origin) return withHeaders(error('طلب مرفوض', 403));
     }
 
-    context.data.user = await getSessionUser(env, request);
+    const path = url.pathname.length > 1 ? url.pathname.replace(/\/$/, '') : url.pathname;
+    if (path.startsWith('/api/')) {
+      const ip = clientIp(request);
+      if (await overLimit(env.API_LIMITER, ip)
+        || (AUTH_APIS.includes(path) && request.method === 'POST' && await overLimit(env.AUTH_LIMITER, ip))) {
+        const r = error('محاولات كثيرة، يرجى المحاولة لاحقاً', 429);
+        r.headers.set('retry-after', '60');
+        return withHeaders(r);
+      }
+    }
 
-    const path = url.pathname;
+    context.data.user = await getSessionUser(env, request);
+    const u = context.data.user;
+
+    // Admin API: staff only. The CSV export also accepts the Power BI token (checked in export.js).
+    if (path.startsWith('/api/admin/') && !isStaff(u)) {
+      const powerBi = path === '/api/admin/export' && (request.headers.get('authorization') || '').startsWith('Bearer ');
+      if (!powerBi) return withHeaders(notFound(path));
+    }
+    // The first-admin setup page only exists while SETUP_TOKEN is set.
+    if (SETUP_PAGES.includes(path) && !env.SETUP_TOKEN) return withHeaders(notFound(path));
+
     if (USER_PAGES.includes(path) && !context.data.user) {
       return withHeaders(Response.redirect(`${url.origin}/login.html?next=${encodeURIComponent(path)}`, 302));
     }
-    if (ADMIN_PAGES.includes(path)) {
-      const u = context.data.user;
-      if (!u) return withHeaders(Response.redirect(`${url.origin}/login.html?next=/admin.html`, 302));
-      if (u.role !== 'admin' && u.role !== 'viewer') return withHeaders(Response.redirect(`${url.origin}/profile.html`, 302));
-    }
+    if (ADMIN_PAGES.includes(path) && !isStaff(u)) return withHeaders(notFound(path));
 
     const response = await context.next();
     return withHeaders(response);

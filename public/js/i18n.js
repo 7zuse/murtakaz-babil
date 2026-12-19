@@ -451,7 +451,41 @@
     'حذف مستخدم': 'User deleted',
     'إنشاء صفحة': 'Page created',
     'تعديل صفحة': 'Page edited',
-    'حذف صفحة': 'Page deleted'
+    'حذف صفحة': 'Page deleted',
+
+    // security: two-step verification
+    'رمز التحقق': 'Verification code',
+    'افتح تطبيق المصادقة على هاتفك واكتب الرمز المكوّن من 6 أرقام.': 'Open the authenticator app on your phone and type the 6-digit code.',
+    'رمز التحقق غير صحيح': 'Wrong verification code',
+    'انتهت مهلة التحقق، سجّل الدخول من جديد': 'Verification timed out, please log in again',
+    'الأمان': 'Security',
+    'التحقق بخطوتين': 'Two-step verification',
+    'عند التفعيل يطلب الموقع عند كل دخول رمزاً من 6 أرقام من تطبيق مصادقة على هاتفك (Google Authenticator أو Microsoft Authenticator)، فلا يكفي أن يعرف أحد كلمة مرورك.': 'When on, every login also asks for a 6-digit code from an authenticator app on your phone (Google Authenticator or Microsoft Authenticator), so knowing your password is not enough.',
+    'تفعيل التحقق بخطوتين': 'Turn on two-step verification',
+    'ثبّت تطبيق المصادقة على هاتفك وافتحه.': 'Install an authenticator app on your phone and open it.',
+    'اختر «إضافة حساب» ثم «إدخال مفتاح الإعداد» واكتب المفتاح التالي (نوع الحساب: يعتمد على الوقت):': 'Choose “Add account”, then “Enter a setup key”, and type this key (type: time-based):',
+    'أو افتح هذا الرابط على الهاتف نفسه:': 'Or open this link on the phone itself:',
+    'اكتب الرمز الذي يظهر في التطبيق': 'Type the code the app shows',
+    'تأكيد التفعيل': 'Confirm',
+    'إيقاف التحقق بخطوتين': 'Turn off two-step verification',
+    'الحالة: مفعّل ✓': 'Status: on ✓',
+    'الحالة: غير مفعّل': 'Status: off',
+    'تم التفعيل. سيُطلب الرمز عند كل دخول.': 'Turned on. The code will be asked at every login.',
+    'تم إيقاف التحقق بخطوتين': 'Two-step verification turned off',
+    'يجب تفعيل التحقق بخطوتين قبل فتح لوحة التحكم.': 'Turn on two-step verification before using the dashboard.',
+    'يجب تفعيل التحقق بخطوتين من تبويب الأمان أولاً': 'Turn on two-step verification in the Security tab first',
+    'إعادة ضبط التحقق بخطوتين (فقد هاتفه)': 'Reset two-step verification (lost phone)',
+    'تم إيقاف التحقق بخطوتين لهذا الحساب': 'Two-step verification turned off for this account',
+    'التحقق بخطوتين مفعّل مسبقاً': 'Two-step verification is already on',
+    'ابدأ الإعداد أولاً': 'Start the setup first',
+    'كلمة المرور سهلة التخمين، اختر كلمة أخرى': 'This password is too easy to guess, choose another',
+    'التحقق بخطوتين غير جاهز بعد: يجب تشغيل ملف التحديث 0003 في قاعدة البيانات': 'Two-step verification is not ready: run database update 0003 first',
+    'إيقاف دخول مؤقت': 'Login locked',
+    'رمز تحقق خاطئ': 'Wrong 2FA code',
+    'خروج موظف': 'Staff logout',
+    'عرض بيانات مستخدم': 'User record viewed',
+    'إعادة ضبط التحقق بخطوتين': '2FA reset',
+    'رمز تصدير خاطئ': 'Wrong export token'
   };
 
   // Text built from pieces in scripts: [pattern, replacement function]

@@ -30,7 +30,7 @@ const anon = client();
 
 const reg = {
   fullName: 'علي حسين كاظم', phone: '٠٧٧' + rnd.slice(0, 8), birthDate: '2001-05-04',
-  email: `ali${rnd}@example.com`, password: 'pass1234', status: 'طالب جامعي', field: 'اللغات', consent: true,
+  email: `ali${rnd}@example.com`, password: 'nahrain2024x', status: 'طالب جامعي', field: 'اللغات', consent: true,
 };
 
 let r = await anon.call('GET', '/api/config');
@@ -57,7 +57,9 @@ assert.equal(r.data.user.phone, '077' + rnd.slice(0, 8));
 r = await user.call('PUT', '/api/me', { field: 'البرمجة والتقنية' });
 assert.equal(r.data.user.field, 'البرمجة والتقنية');
 r = await user.call('GET', '/api/admin/users');
-assert.equal(r.status, 403, 'normal users cannot reach admin API');
+assert.equal(r.status, 404, 'admin API is hidden from normal users');
+r = await user.call('GET', '/admin.html');
+assert.equal(r.status, 404, 'admin page is hidden from normal users');
 
 // CSRF: cross-origin POST is refused
 r = await user.call('PUT', '/api/me', { field: 'اللغات' }, { origin: 'https://evil.example' });
@@ -86,10 +88,10 @@ assert.ok(r.data.replace(/^\uFEFF/, '').startsWith('id,full_name'));
 assert.ok(r.data.includes(reg.email));
 
 r = await anon.call('GET', '/api/admin/export');
-assert.equal(r.status, 401);
+assert.equal(r.status, 404);
 
 r = await anon.call('GET', '/admin.html');
-assert.equal(r.status, 302);
+assert.equal(r.status, 404, 'admin page hidden when signed out');
 
 // skills & readiness form
 r = await user.call('GET', '/api/me/assessment');
@@ -121,7 +123,7 @@ assert.ok(r.data.includes('مطوّر ويب'));
 
 // admin pages
 r = await user.call('POST', '/api/admin/pages', { title: 'x', slug: 'x', body: 'x' });
-assert.equal(r.status, 403, 'normal users cannot create pages');
+assert.equal(r.status, 404, 'normal users cannot create pages');
 const slug = 'test-' + rnd;
 r = await admin.call('POST', '/api/admin/pages', { title: 'تواصل معنا', slug: 'Bad Slug!', body: 'x' });
 assert.equal(r.status, 422); assert.ok(r.data.fields.slug);
