@@ -188,6 +188,13 @@
 
         <div data-panel="security" hidden>
           <div class="form-card security-card" style="max-width:620px">
+            <h2>كلمة مروري</h2>
+            <p class="form-hint">غيّر كلمة مرور حسابك أنت. لإعادة تعيين كلمة مرور مستخدم أو موظف آخر افتح حسابه من تبويب «المسجّلون» ثم «إعادة تعيين كلمة المرور».</p>
+            <div class="modal__actions">
+              <a class="btn btn--light" href="/change-password.html">تغيير كلمة مروري</a>
+            </div>
+          </div>
+          <div class="form-card security-card" style="max-width:620px">
             <h2>التحقق بخطوتين</h2>
             <p class="form-alert" id="tfaAlert" role="alert"></p>
             <p id="tfaStatus"></p>
@@ -285,9 +292,8 @@
             <p class="form-error" id="roleError"></p>
           </div>
           <div>
-            <label for="e_newPassword">كلمة مرور جديدة (اختياري)</label>
-            <input id="e_newPassword" name="newPassword" type="text" dir="ltr" autocomplete="off">
-            <p class="form-error" id="newPasswordError"></p>
+            <label>كلمة المرور</label>
+            <button class="btn btn--light" type="button" id="openResetBtn">إعادة تعيين كلمة المرور</button>
           </div>
         </div>
         <div class="modal__actions">
@@ -305,6 +311,52 @@
           <button class="btn btn--danger" type="button" id="deleteUserBtn">حذف المستخدم وبياناته نهائياً</button>
         </div>
         <ul class="history" id="history"></ul>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="resetDialog">
+      <form class="form-card" id="resetForm" novalidate>
+        <h2 id="resetTitle">إعادة تعيين كلمة المرور</h2>
+        <p class="form-alert" id="resetAlert" role="alert"></p>
+        <div id="resetInputs">
+          <p class="form-hint">استخدمها عندما ينسى الشخص كلمة مروره. سيتم تسجيل خروجه من كل أجهزته، ويُسجَّل الإجراء في سجل التدقيق.</p>
+          <label class="form-check" for="r_generate">
+            <input id="r_generate" name="mode" type="radio" value="generate" checked>
+            <span>إنشاء كلمة مرور مؤقتة عشوائية (مستحسن)</span>
+          </label>
+          <label class="form-check" for="r_set">
+            <input id="r_set" name="mode" type="radio" value="set">
+            <span>كتابة كلمة مرور بنفسي</span>
+          </label>
+          <div class="form-row" id="resetTypedRow" hidden>
+            <label for="r_resetPassword">كلمة المرور الجديدة</label>
+            <input id="r_resetPassword" name="resetPassword" type="text" dir="ltr" autocomplete="off">
+            <p class="form-hint">8 أحرف على الأقل، حروف وأرقام</p>
+            <p class="form-error" id="resetPasswordError"></p>
+          </div>
+          <label class="form-check" for="r_mustChange">
+            <input id="r_mustChange" name="mustChange" type="checkbox" checked>
+            <span>يجب عليه اختيار كلمة مرور خاصة به عند الدخول القادم</span>
+          </label>
+          <div class="form-row">
+            <label for="r_adminPassword">للتأكيد: اكتب كلمة مرورك أنت (المدير)</label>
+            <input id="r_adminPassword" name="adminPassword" type="password" dir="ltr" autocomplete="current-password">
+            <p class="form-error" id="adminPasswordError"></p>
+          </div>
+          <div class="modal__actions">
+            <button class="btn btn--dark" type="submit" id="resetSubmit">إعادة التعيين</button>
+            <button class="btn btn--light" type="button" id="resetCancel">إلغاء</button>
+          </div>
+        </div>
+        <div id="resetResult" hidden>
+          <p>كلمة المرور المؤقتة الجديدة:</p>
+          <p class="tfa-secret" dir="ltr"><code id="resetValue"></code></p>
+          <p class="form-hint" id="resetHint">أرسلها للشخص بنفسك (اتصال أو واتساب). لن تظهر مرة أخرى، ولا تُحفظ في أي مكان.</p>
+          <div class="modal__actions">
+            <button class="btn btn--light" type="button" id="resetCopy">نسخ</button>
+            <button class="btn btn--dark" type="button" id="resetDone">تم</button>
+          </div>
+        </div>
       </form>
     </dialog>
   </main>

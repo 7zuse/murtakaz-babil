@@ -1,7 +1,6 @@
 import { json, readJson, HttpError, nowIso } from '../../../../lib/http.js';
 import { requireRole, publicUser } from '../../../../lib/auth.js';
-import { validateProfile, validatePassword, duplicateError, ROLES } from '../../../../lib/validate.js';
-import { hashPassword } from '../../../../lib/crypto.js';
+import { validateProfile, duplicateError, ROLES } from '../../../../lib/validate.js';
 import { destroyAllSessions } from '../../../../lib/session.js';
 import { audit, diff } from '../../../../lib/audit.js';
 import { publicAssessment } from '../../../../lib/assessment.js';
@@ -53,15 +52,6 @@ export async function onRequestPut(context) {
     }
     await audit(env, request, admin, changed.role ? 'admin.user_update_role' : 'admin.user_update', before.id, changed);
     if (changed.role) await destroyAllSessions(env, before.id);   // new role takes effect at next login
-  }
-
-  if (body.newPassword) {
-    const err = validatePassword(body.newPassword);
-    if (err) throw new HttpError(err, 422, { fields: { newPassword: err } });
-    await env.DB.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')
-      .bind(await hashPassword(body.newPassword, env), nowIso(), before.id).run();
-    await destroyAllSessions(env, before.id);
-    await audit(env, request, admin, 'admin.password_reset', before.id);
   }
 
   // the user lost their phone: turn two-step verification off so they can sign in and set it up again

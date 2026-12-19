@@ -36,6 +36,9 @@ const USER_PAGES = ['/profile', '/profile.html', '/skills', '/skills.html', '/re
 const ADMIN_PAGES = ['/admin', '/admin.html'];
 const SETUP_PAGES = ['/setup', '/setup.html'];
 const AUTH_APIS = ['/api/login', '/api/login-2fa', '/api/register', '/api/setup'];
+const CHANGE_PAGES = ['/change-password', '/change-password.html'];
+// While someone still has the temporary password an admin gave them, only these work:
+const CHANGE_APIS = ['/api/me', '/api/me/password', '/api/logout', '/api/config', '/api/pages'];
 
 // To anyone who isn't staff, admin pages and the admin API look like they don't exist.
 function notFound(path) {
@@ -90,6 +93,20 @@ export async function onRequest(context) {
       return withHeaders(Response.redirect(`${url.origin}/login.html?next=${encodeURIComponent(path)}`, 302));
     }
     if (ADMIN_PAGES.includes(path) && !isStaff(u)) return withHeaders(notFound(path));
+
+    // An admin reset this password: send the person to choose their own before anything else.
+    if (u && u.must_change_password) {
+      if (USER_PAGES.includes(path) || ADMIN_PAGES.includes(path)) {
+        return withHeaders(Response.redirect(`${url.origin}/change-password.html`, 302));
+      }
+      const allowed = CHANGE_APIS.includes(path) && !(path === '/api/me' && request.method !== 'GET');
+      if (path.startsWith('/api/') && !allowed) {
+        return withHeaders(error('يجب اختيار كلمة مرور جديدة أولاً', 403, { code: 'must_change_password' }));
+      }
+    }
+    if (CHANGE_PAGES.includes(path) && !u) {
+      return withHeaders(Response.redirect(`${url.origin}/login.html?next=/change-password.html`, 302));
+    }
 
     const response = await context.next();
     return withHeaders(response);

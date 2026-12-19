@@ -14,6 +14,10 @@ window.MB = (function () {
       return { ok: false, status: 0, error: 'تعذّر الاتصال بالخادم، تحقّق من الإنترنت وحاول مجدداً' };
     }
     data.status = res.status;
+    // an admin reset this password: the person must choose their own first
+    if (data.code === 'must_change_password' && location.pathname.indexOf('change-password') === -1) {
+      location.href = '/change-password.html';
+    }
     if (!res.ok) data.ok = false;
     return data;
   }
